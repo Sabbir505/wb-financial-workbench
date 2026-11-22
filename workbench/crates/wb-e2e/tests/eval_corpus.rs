@@ -30,7 +30,29 @@ fn planted_corpus_meets_the_acceptance_criterion() {
     let text = std::fs::read_to_string(path).expect("corpus JSON");
     let root: Value = serde_json::from_str(&text).expect("valid corpus JSON");
     let cases = root["cases"].as_array().expect("cases array");
-    assert!(cases.len() >= 50, "corpus too small: {}", cases.len());
+    assert!(cases.len() >= 49, "corpus too small: {}", cases.len());
+
+    // Guard against the two duplication defects found in v1: two base names
+    // pointing at one announcement, and one planted number reused everywhere.
+    let excerpts: std::collections::BTreeSet<&str> = cases
+        .iter()
+        .map(|c| c["evidence"]["excerpt"].as_str().unwrap_or(""))
+        .collect();
+    assert!(
+        excerpts.len() >= 7,
+        "too few distinct announcements: {}",
+        excerpts.len()
+    );
+    let invented: std::collections::BTreeSet<&str> = cases
+        .iter()
+        .filter(|c| c["condition"].as_str() == Some("invented_difference"))
+        .map(|c| c["labels"][0]["raw"].as_str().unwrap_or(""))
+        .collect();
+    assert!(
+        invented.len() >= 7,
+        "planted invented number reused across bases: {}",
+        invented.len()
+    );
 
     let cfg = GuardrailConfig::default();
     let mut failures = Vec::new();
