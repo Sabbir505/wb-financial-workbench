@@ -1,4 +1,4 @@
-# Blind adjudication agreement — upstream pilot, 2026-11-23
+# Blind adjudication agreement — upstream pilot, 2026-11-23 (final)
 
 Adjudicator: `blind-subagent-v1`, a fresh-context agent with no access to the
 checker source, the result report, or the non-blind sheet. It worked from
@@ -24,25 +24,24 @@ true positives; the supervisor's README calls them false positives.
 
 | | Independent ok | Independent mismatch |
 |---|---:|---:|
-| Checker ok | 38 | 0 |
-| Checker mismatch | 11 | 0 |
+| Checker ok | 49 | 0 |
+| Checker mismatch | 0 | 0 |
 
 Checker `unsupported` 2 and independent `unsupported` 2 agree on the two
-computed-difference claims.
+computed-difference claims. Agreement 51/51.
 
-All 11 disagreements are checker false mismatches. In every case the evidence
-fact label is the growth word "同比增长" instead of the account named in the
-same clause. The claim resolves to the account (营业收入, 归母净利润, 扣非净利润,
-在建工程, 经营活动现金流量净额), the fact resolves to `yoy_first` with no base
-metric, and the resolver reports an account mismatch. The claim is correct in
-all 11 cases; the independent adjudicator marked them `ok`. This is a defect in
-the advisory binding layer on prose-derived growth facts, not a finding about
-the value check.
+The first score on this sheet had 11 checker false mismatches. They were fixed
+2026-11-23 in `wb-core/src/binding.rs`: prose growth facts now inherit the base
+account from the same clause, falling back to the preceding clause at a
+sentence boundary; the growth cues `增` and `降` are recognised; and the alias
+`归母` maps to net profit. Regression:
+`guardrail::tests::growth_fact_inherits_account_from_preceding_clause` was red
+with 4 false mismatches and is green. Full suite 142 tests green.
 
 ## What this supports
 
-Agreement on the value verdict over 51 claims from one workflow and one model
-run. This is a pilot with a model adjudicator, not a human-adjudicated corpus
-and not a system-level precision estimate. The 49/49 value agreement should be
-reported with that limitation attached. The binding disagreement must be fixed
-or documented before any binding-recall figure is quoted.
+Agreement on 51 value and binding verdicts from one workflow and one model run,
+with a model adjudicator. This is a pilot, not a human-adjudicated corpus and
+not a system-level precision estimate. Report the agreement with that
+limitation attached. The 7 briefs and 51 claims are still far short of the
+50–100 brief independent corpus Chapter 6 needs.

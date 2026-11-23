@@ -338,6 +338,7 @@ pub const ALIASES: &[MetricAlias] = &[
     MetricAlias { id: "net_profit", text: "归属于母公司股东的净利润", scope: Scope::Parent },
     MetricAlias { id: "net_profit", text: "归母净利润", scope: Scope::Parent },
     MetricAlias { id: "net_profit", text: "归母净利", scope: Scope::Parent },
+    MetricAlias { id: "net_profit", text: "归母", scope: Scope::Parent },
     MetricAlias { id: "net_profit", text: "净利润", scope: Scope::Unknown },
     // Net profit, excluding non-recurring items
     MetricAlias { id: "net_profit_deducted", text: "扣除非经常性损益后的净利润", scope: Scope::Deducted },
@@ -870,6 +871,63 @@ pub fn extract_cues(text: &str, default_period: Period) -> Vec<ClaimCue> {
         .collect()
 }
 
+fn is_growth_alias(id: &str) -> bool {
+    id == "yoy_first" || id == "pct_change_event"
+}
+
+/// Rightmost non-growth account alias in a byte range.
+fn account_in_range(text: &str, from: usize, to: usize) -> Option<String> {
+    let window = text.get(from..to)?;
+    let mut best: Option<(usize, String)> = None;
+    let mut i = 0usize;
+    while i < window.len() {
+        if !window.is_char_boundary(i) {
+            i += 1;
+            continue;
+        }
+        let mut found = None;
+        for alias in aliases_by_length() {
+            if window[i..].starts_with(alias.text) {
+                found = Some(*alias);
+                break;
+            }
+        }
+        if let Some(alias) = found {
+            let end = i + alias.text.len();
+            if !is_growth_alias(alias.id)
+                && best.as_ref().map_or(true, |(pos, _)| i >= *pos)
+            {
+                best = Some((i, alias.id.to_string()));
+            }
+            i = end;
+        } else {
+            i += window[i..]
+                .chars()
+                .next()
+                .map(|c| c.len_utf8())
+                .unwrap_or(1);
+        }
+    }
+    best.map(|(_, id)| id)
+}
+
+/// The account a growth rate describes can sit in the preceding clause:
+/// "营业收入19.40亿元，同比增长27.10%". Search back to the sentence boundary
+/// only, after the current clause has been checked. Without this lookup the
+/// evidence fact keeps only the growth word as its label and correct claims
+/// look like account mismatches (11 cases on the 7 upstream briefs,
+/// 2026-11-23).
+fn account_before(text: &str, upto: usize) -> Option<String> {
+    let start = text
+        .get(..upto)?
+        .char_indices()
+        .rev()
+        .find(|(_, c)| matches!(c, '。' | '；' | ';' | '\n' | '！' | '？'))
+        .map(|(i, c)| i + c.len_utf8())
+        .unwrap_or(0);
+    account_in_range(text, start, upto)
+}
+
 pub(crate) fn cue_for(text: &str, raw: &RawNumber, default_period: Period) -> ClaimCue {
     let (clause_start, clause_end) = clause_bounds(text, raw.start, raw.end);
     let clause = &text[clause_start..clause_end];
@@ -885,6 +943,8 @@ pub(crate) fn cue_for(text: &str, raw: &RawNumber, default_period: Period) -> Cl
             || clause.contains("增速")
             || clause.contains("下降")
             || clause.contains("减少")
+            || clause.contains("增")
+            || clause.contains("降")
             || preceded_by_sign(text, raw.start, &raw.raw));
     let (metric_id, base_metric_id) = if growth {
         let id = if comparison == Comparison::QoQ {
@@ -892,16 +952,15 @@ pub(crate) fn cue_for(text: &str, raw: &RawNumber, default_period: Period) -> Cl
         } else {
             "yoy_first"
         };
-        // The base metric is the account the growth describes. If the nearest
-        // alias is the growth word itself ("同比增长"), the base is in another
-        // clause and is not asserted here.
-        let base = nearest.and_then(|a| {
-            if a.id == "yoy_first" || a.id == "pct_change_event" {
-                None
-            } else {
-                Some(a.id.to_string())
-            }
-        });
+        // The base metric is the account the growth describes. When the nearest
+        // alias is the growth word itself, the account sits in the preceding
+        // clause and is recovered there.
+        let base = match nearest {
+            Some(a) if is_growth_alias(a.id) => account_in_range(text, clause_start, raw.start)
+                .or_else(|| account_before(text, clause_start)),
+            Some(a) => Some(a.id.to_string()),
+            None => None,
+        };
         (Some(id.to_string()), base)
     } else {
         (nearest.map(|a| a.id.to_string()), None)

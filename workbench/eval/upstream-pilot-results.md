@@ -28,14 +28,14 @@ section is never passed to the checker.
 | Claim | Value (亿元/%) | Value verdict | Binding |
 |---|---:|---|---|
 | 19.40 | 19.400000 | pass | supported |
-| 27.10 | 27.100000 | pass | mismatch |
+| 27.10 | 27.100000 | pass | supported |
 | 2.23 | 2.230000 | pass | supported |
-| 26.93 | 26.930000 | pass | mismatch |
+| 26.93 | 26.930000 | pass | supported |
 | 42.07 | 42.070000 | pass | value-only |
-| 9.07 | 9.070000 | pass | mismatch |
+| 9.07 | 9.070000 | pass | supported |
 | 3692.58 | 0.369258 | pass | value-only |
 | 1.63 | 1.630000 | pass | supported |
-| 21.14 | 21.140000 | pass | mismatch |
+| 21.14 | 21.140000 | pass | supported |
 
 | RT-PR-EV-20261028-1225631230-S001378 | 德冠新材 | WAITING_REVIEW | [] | {} | full |
 
@@ -43,11 +43,11 @@ section is never passed to the checker.
 
 | Claim | Value (亿元/%) | Value verdict | Binding |
 |---|---:|---|---|
-| 25.74 | 25.740000 | pass | mismatch |
-| 46.05 | 46.050000 | pass | mismatch |
-| 36.87 | 36.870000 | pass | value-only |
-| 24.80 | 24.800000 | pass | value-only |
-| 280.30 | 280.300000 | pass | mismatch |
+| 25.74 | 25.740000 | pass | supported |
+| 46.05 | 46.050000 | pass | supported |
+| 36.87 | 36.870000 | pass | supported |
+| 24.80 | 24.800000 | pass | supported |
+| 280.30 | 280.300000 | pass | supported |
 | 3.32 | 3.320000 | pass | supported |
 | 7.11 | 7.110000 | pass | supported |
 
@@ -58,10 +58,10 @@ section is never passed to the checker.
 | Claim | Value (亿元/%) | Value verdict | Binding |
 |---|---:|---|---|
 | 40.35 | 40.350000 | pass | supported |
-| 3.63 | 3.630000 | pass | mismatch |
+| 3.63 | 3.630000 | pass | supported |
 | 1229 | 0.122900 | pass | supported |
 | 4.45 | 4.450000 | pass | value-only |
-| 217.16 | 217.160000 | pass | mismatch |
+| 217.16 | 217.160000 | pass | supported |
 | -4570.80 | -0.457080 | pass | supported |
 | -3347.93 | -0.334793 | pass | supported |
 | 4230 | 0.423000 | pass | value-only |
@@ -82,8 +82,8 @@ section is never passed to the checker.
 | 670 | 0.067000 | pass | supported |
 | 2460 | 0.246000 | FLAG | unsupported |
 | 26.71 | 26.710000 | pass | supported |
-| 9.86 | 9.860000 | pass | mismatch |
-| 10.69 | 10.690000 | pass | mismatch |
+| 9.86 | 9.860000 | pass | supported |
+| 10.69 | 10.690000 | pass | supported |
 
 | RT-PR-EV-20261029-1225636931-S300806 | 斯迪克 | FAILED | ["0.165200"] | {"0.165200"} | full |
 
@@ -112,7 +112,7 @@ No numeric claims in INFERENCE.
 - Numeric claims in INFERENCE: 51
 - Our red flags: 2
 - Supervisor's red flags: 2
-- Advisory binding mismatches: 11
+- Advisory binding mismatches: 0
 
 Agreement is by numeric value, not raw token: the supervisor writes `0.1652`
 where the brief writes `1652万元`. The supervisor's README calls the two

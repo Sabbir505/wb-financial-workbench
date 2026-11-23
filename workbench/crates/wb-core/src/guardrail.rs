@@ -570,6 +570,24 @@ mod tests {
         assert_eq!(g.violation_tokens(), Vec::<String>::new(), "{:?}", g.violations);
     }
 
+    /// Real upstream case (洁美科技, 2026-11-23): the evidence writes the
+    /// account in one clause and the growth rate in the next. The claim keeps
+    /// both in one clause. Both must resolve to the same account + growth fact.
+    #[test]
+    fn growth_fact_inherits_account_from_preceding_clause() {
+        let evidence = "年初至报告期末营业收入19.40亿元，同比增长27.10%；归母净利润2.23亿元，同比增长26.93%；扣非净利润1.86亿元，同比增长9.07%。经营活动现金流量净额1.63亿元，同比下降21.14%。";
+        let facts = binding::facts_from_text(
+            evidence,
+            Period::unknown(),
+            binding::FactSource::Excerpt,
+            "summary",
+        );
+        let claim = "经营变化：前三季营收19.40亿增27.10%，归母净利2.23亿增26.93%；风险点：扣非净利仅增9.07%，经营现金流1.63亿元降21.14%";
+        let g = check_with_facts(claim, &facts, &GuardrailConfig::default());
+        assert_eq!(g.violation_tokens(), Vec::<String>::new(), "{:?}", g.violations);
+        assert_eq!(g.binding_mismatch_count(), 0, "{:?}", g.bindings);
+    }
+
     /// A binding mismatch is advisory: it must not change the value verdict.
     #[test]
     fn binding_mismatch_does_not_change_ok() {
