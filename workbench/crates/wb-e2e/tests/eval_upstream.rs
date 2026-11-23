@@ -35,6 +35,10 @@ fn cell(s: &str) -> String {
     s.replace('|', "\\|").replace('\n', " ")
 }
 
+fn csv_field(s: &str) -> String {
+    format!("\"{}\"", s.replace('"', "\"\""))
+}
+
 fn near(a: f64, b: f64) -> bool {
     (a - b).abs() < 1e-6
 }
@@ -45,6 +49,7 @@ fn score_upstream_briefs_against_frozen_packs() {
     let evidence_dir = format!("{ROOT}report/report/evidence");
     let manifest_path = format!("{ROOT}report/report/manifest_en.json");
     let out_path = format!("{ROOT}workbench/eval/upstream-pilot-results.md");
+    let csv_path = format!("{ROOT}workbench/eval/upstream-adjudication-sheet.csv");
 
     let manifest: Value =
         serde_json::from_str(&std::fs::read_to_string(&manifest_path).expect("manifest"))
@@ -74,6 +79,13 @@ fn score_upstream_briefs_against_frozen_packs() {
     brief_paths.sort();
 
     let cfg = GuardrailConfig::default();
+    let mut csv: Vec<String> = Vec::new();
+    csv.push(
+        "task_id,company,claim_raw,claim_value,evidence_value,checker_value_verdict,\
+         checker_binding_verdict,supervisor_value_verdict,independent_value_label,\
+         independent_binding_label,reason_code,adjudicator,notes"
+            .into(),
+    );
     let mut lines: Vec<String> = Vec::new();
     lines.push("# Upstream brief pilot — workbench checker vs supervisor validator".into());
     lines.push(String::new());
@@ -219,6 +231,49 @@ fn score_upstream_briefs_against_frozen_packs() {
                     if span.ok { "pass" } else { "FLAG" },
                     verdict_str(&binding.verdict)
                 ));
+
+                let claim_value = normalised
+                    .get(&span.start)
+                    .map(|(value, unit)| in_manifest_unit(*value, *unit))
+                    .unwrap_or(span.value);
+                let evidence_value = binding
+                    .fact
+                    .as_ref()
+                    .map(|f| {
+                        let v = if f.unit == Unit::Amount {
+                            f.value / 1e8
+                        } else {
+                            f.value
+                        };
+                        format!("{v:.6}")
+                    })
+                    .unwrap_or_default();
+                let supervisor_verdict = if teacher_values
+                    .iter()
+                    .any(|t| near(claim_value, *t))
+                {
+                    "flag"
+                } else {
+                    "pass"
+                };
+                csv.push(
+                    [
+                        csv_field(&task_id),
+                        csv_field(&company),
+                        csv_field(&span.raw),
+                        format!("{claim_value:.6}"),
+                        csv_field(&evidence_value),
+                        csv_field(if span.ok { "pass" } else { "flag" }),
+                        csv_field(verdict_str(&binding.verdict)),
+                        csv_field(supervisor_verdict),
+                        String::new(),
+                        String::new(),
+                        String::new(),
+                        String::new(),
+                        String::new(),
+                    ]
+                    .join(","),
+                );
             }
         }
         lines.push(String::new());
@@ -254,8 +309,11 @@ fn score_upstream_briefs_against_frozen_packs() {
     );
 
     std::fs::write(&out_path, lines.join("\n") + "\n").expect("write results");
+    std::fs::write(&csv_path, csv.join("\n") + "\n").expect("write adjudication sheet");
     println!("wrote {out_path}");
+    println!("wrote {csv_path}");
 
     assert_eq!(brief_paths.len(), 7, "expected 7 upstream briefs");
+    assert_eq!(csv.len() - 1, total_claims, "one sheet row per numeric claim");
     assert!(total_claims > 0, "no numeric claims found in INFERENCE");
 }
