@@ -246,7 +246,10 @@ fn score_upstream_briefs_against_frozen_packs() {
          where the brief writes `1652万元`. The supervisor's README calls the two\n\
          rejections 'false positives of a derivable kind'; under the workbench F4\n\
          contract they are true positives because a computed difference is not an\n\
-         evidence number. This file records the verdicts, not that interpretation."
+         evidence number. This file records the verdicts, not that interpretation.\n\n\
+         A decline-sign false positive found on 斯迪克 (`-127.02%` against\n\
+         \"同比下降127.02%\") was fixed 2026-11-23: decline facts are now emitted\n\
+         in both signed and unsigned form, so both model conventions bind."
             .into(),
     );
 

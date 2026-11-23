@@ -553,6 +553,23 @@ mod tests {
         assert_eq!(g.binding_counts(), (6, 0, 0, 2));
     }
 
+    /// Real upstream case (斯迪克, 2026-11-23): the announcement says
+    /// "同比下降127.02%" while the model writes the signed "-127.02%".
+    /// Decline wording is a sign, not a different number: the claim must bind.
+    #[test]
+    fn decline_wording_in_evidence_binds_signed_claim() {
+        let summary = "经营活动现金流量净额-7483.90万元，同比下降127.02%。";
+        let facts = binding::facts_from_text(
+            summary,
+            Period::unknown(),
+            binding::FactSource::Excerpt,
+            "summary",
+        );
+        let claim = "风险点：经营现金流-7483.90万元（-127.02%），存货及应收账款占用增加。";
+        let g = check_with_facts(claim, &facts, &GuardrailConfig::default());
+        assert_eq!(g.violation_tokens(), Vec::<String>::new(), "{:?}", g.violations);
+    }
+
     /// A binding mismatch is advisory: it must not change the value verdict.
     #[test]
     fn binding_mismatch_does_not_change_ok() {

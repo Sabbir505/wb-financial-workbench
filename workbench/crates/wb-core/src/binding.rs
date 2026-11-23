@@ -654,6 +654,29 @@ pub fn facts_from_metrics(
     out
 }
 
+/// Whether a percentage in evidence text is introduced by a decline word.
+/// Both conventions occur in real upstream briefs: 斯迪克 writes "-127.02%"
+/// for "同比下降127.02%", while 永冠 writes "61.27" for "同比下降61.27%".
+/// Emitting only one sign would red-flag the other, so decline facts are
+/// emitted in both forms (found 2026-11-23).
+fn has_decline_word(text: &str, cue: &ClaimCue) -> bool {
+    if cue.unit != Unit::Percent || cue.value <= 0.0 {
+        return false;
+    }
+    let mut before: Vec<char> = text
+        .get(..cue.start)
+        .unwrap_or("")
+        .chars()
+        .rev()
+        .take(12)
+        .collect();
+    before.reverse();
+    let before: String = before.into_iter().collect();
+    ["下降", "减少", "降低", "下滑"]
+        .iter()
+        .any(|word| before.contains(word))
+}
+
 /// Build facts from a free-text evidence source (announcement summary, audit
 /// excerpt, CALC prose). The same cue extractor used for claims is used here,
 /// so a value and its label are read the same way on both sides.
@@ -665,23 +688,33 @@ pub fn facts_from_text(
 ) -> Vec<EvidenceFact> {
     extract_cues(text, default_period)
         .into_iter()
-        .map(|cue| EvidenceFact {
-            metric_id: cue.metric_id.clone(),
-            base_metric_id: cue.base_metric_id.clone(),
-            value: cue.value,
-            native: cue.native,
-            unit: cue.unit,
-            scale: cue.scale,
-            period: cue.period,
-            scope: cue.scope,
-            source,
-            label: cue
-                .metric_id
-                .as_deref()
-                .map(metric_name)
-                .unwrap_or(label)
-                .to_string(),
-            locator: label.to_string(),
+        .flat_map(|cue| {
+            let fact = EvidenceFact {
+                metric_id: cue.metric_id.clone(),
+                base_metric_id: cue.base_metric_id.clone(),
+                value: cue.value,
+                native: cue.native,
+                unit: cue.unit,
+                scale: cue.scale,
+                period: cue.period,
+                scope: cue.scope,
+                source,
+                label: cue
+                    .metric_id
+                    .as_deref()
+                    .map(metric_name)
+                    .unwrap_or(label)
+                    .to_string(),
+                locator: label.to_string(),
+            };
+            if has_decline_word(text, &cue) {
+                let mut signed = fact.clone();
+                signed.value = -fact.value;
+                signed.native = -fact.native;
+                vec![fact, signed]
+            } else {
+                vec![fact]
+            }
         })
         .collect()
 }

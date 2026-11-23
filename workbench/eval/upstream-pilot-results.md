@@ -85,7 +85,7 @@ section is never passed to the checker.
 | 9.86 | 9.860000 | pass | mismatch |
 | 10.69 | 10.690000 | pass | mismatch |
 
-| RT-PR-EV-20261029-1225636931-S300806 | 斯迪克 | FAILED | ["0.165200"] | {"-127.020000", "0.165200"} | missed=[], extra=[-127.02] |
+| RT-PR-EV-20261029-1225636931-S300806 | 斯迪克 | FAILED | ["0.165200"] | {"0.165200"} | full |
 
 #### RT-PR-EV-20261029-1225636931-S300806 — 斯迪克
 
@@ -96,7 +96,7 @@ section is never passed to the checker.
 | +98.64 | 98.640000 | pass | supported |
 | +200.71 | 200.710000 | pass | supported |
 | -7483.90 | -0.748390 | pass | supported |
-| -127.02 | -127.020000 | FLAG | unsupported |
+| -127.02 | -127.020000 | pass | supported |
 | 2.7 | 2.700000 | pass | supported |
 | 1652 | 0.165200 | FLAG | unsupported |
 
@@ -110,7 +110,7 @@ No numeric claims in INFERENCE.
 
 - Briefs scored: 7
 - Numeric claims in INFERENCE: 51
-- Our red flags: 3
+- Our red flags: 2
 - Supervisor's red flags: 2
 - Advisory binding mismatches: 11
 
@@ -119,3 +119,7 @@ where the brief writes `1652万元`. The supervisor's README calls the two
 rejections 'false positives of a derivable kind'; under the workbench F4
 contract they are true positives because a computed difference is not an
 evidence number. This file records the verdicts, not that interpretation.
+
+A decline-sign false positive found on 斯迪克 (`-127.02%` against
+"同比下降127.02%") was fixed 2026-11-23: decline facts are now emitted
+in both signed and unsigned form, so both model conventions bind.
