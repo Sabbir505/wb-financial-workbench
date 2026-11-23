@@ -82,8 +82,8 @@ fn score_upstream_briefs_against_frozen_packs() {
     let mut csv: Vec<String> = Vec::new();
     csv.push(
         "task_id,company,claim_raw,claim_value,evidence_value,checker_value_verdict,\
-         checker_binding_verdict,supervisor_value_verdict,independent_value_label,\
-         independent_binding_label,reason_code,adjudicator,notes"
+         checker_binding_verdict,checker_binding_hint,supervisor_value_verdict,\
+         independent_value_label,independent_binding_label,reason_code,adjudicator,notes"
             .into(),
     );
     let mut lines: Vec<String> = Vec::new();
@@ -265,6 +265,7 @@ fn score_upstream_briefs_against_frozen_packs() {
                         csv_field(&evidence_value),
                         csv_field(if span.ok { "pass" } else { "flag" }),
                         csv_field(verdict_str(&binding.verdict)),
+                        csv_field(&binding.hint),
                         csv_field(supervisor_verdict),
                         String::new(),
                         String::new(),
