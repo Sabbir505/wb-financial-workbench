@@ -1,0 +1,142 @@
+task_id,claim_raw,claim_value,independent_value_label,independent_binding_label,reason_code,adjudicator,notes
+RT-PR-EV-20261024-1225621037-S000636,57.99,57.990000,pass,ok,TRACE_AMOUNT,compliance-reviewer,
+RT-PR-EV-20261024-1225621037-S000636,+41.15,41.150000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261024-1225621037-S000636,6.42,6.420000,pass,ok,TRACE_AMOUNT,compliance-reviewer,
+RT-PR-EV-20261024-1225621037-S000636,+180.90,180.900000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261024-1225621037-S000636,+470.17,470.170000,pass,ok,TRACE_PCT,compliance-reviewer,Q3 single-quarter net-profit YoY +470.17% in evidence
+RT-PR-EV-20261024-1225621037-S000636,6.23,6.230000,pass,ok,TRACE_AMOUNT,compliance-reviewer,
+RT-PR-EV-20261024-1225621037-S000636,11.07,11.070000,pass,ok,TRACE_PCT,compliance-reviewer,net_margin_pct deterministic metric 11.07
+RT-PR-EV-20261026-1225619948-S002859,19.40,19.400000,pass,ok,TRACE_AMOUNT,compliance-reviewer,
+RT-PR-EV-20261026-1225619948-S002859,27.10,27.100000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261026-1225619948-S002859,2.23,2.230000,pass,ok,TRACE_AMOUNT,compliance-reviewer,
+RT-PR-EV-20261026-1225619948-S002859,26.93,26.930000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261026-1225619948-S002859,42.07,42.070000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261026-1225619948-S002859,9.07,9.070000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261026-1225619948-S002859,3692.58,0.369258,pass,ok,TRACE_AMOUNT,compliance-reviewer,"3692.58万元 = 0.369258亿元, listed in evidence"
+RT-PR-EV-20261026-1225619948-S002859,1.63,1.630000,pass,ok,TRACE_AMOUNT,compliance-reviewer,
+RT-PR-EV-20261026-1225619948-S002859,21.14,21.140000,pass,ok,SIGN_CONVENTION,compliance-reviewer,decline written positive 21.14%; evidence lists -21.14 (OCF YoY)
+RT-PR-EV-20261028-1225631230-S001378,25.74,25.740000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261028-1225631230-S001378,46.05,46.050000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261028-1225631230-S001378,36.87,36.870000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261028-1225631230-S001378,24.80,24.800000,pass,ok,SIGN_CONVENTION,compliance-reviewer,'降24.80%' positive; evidence lists -24.80 (Q3 net profit YoY)
+RT-PR-EV-20261028-1225631230-S001378,280.30,280.300000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261028-1225631230-S001378,3.32,3.320000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261028-1225631230-S001378,7.11,7.110000,pass,ok,SIGN_CONVENTION,compliance-reviewer,'降7.11%' positive; evidence lists -7.11 (OCF YoY)
+RT-PR-EV-20261028-1225631230-S300566,+25.74,25.740000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631230-S300566,+30.60,30.600000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631230-S300566,+46.05,46.050000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631230-S300566,+36.87,36.870000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631230-S300566,-24.80,-24.800000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; sign matches evidence -24.80
+RT-PR-EV-20261028-1225631230-S300566,3.32,3.320000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631230-S300566,1.41,1.410000,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631230-S300566,-7.11,-7.110000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631230-S300566,+280.30,280.300000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631230-S300806,13.90,13.900000,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631230-S300806,25.74,25.740000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631230-S300806,7770.17,0.777017,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; 7770.17万元 = 0.777017亿元 in evidence
+RT-PR-EV-20261028-1225631230-S300806,30.60,30.600000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631230-S300806,46.05,46.050000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631230-S300806,36.87,36.870000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631230-S300806,24.80,24.800000,pass,ok,SIGN_CONVENTION,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; '降24.80%' positive vs evidence -24.80
+RT-PR-EV-20261028-1225631230-S300806,3.32,3.320000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631230-S300806,1.41,1.410000,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631230-S300806,7.11,7.110000,pass,ok,SIGN_CONVENTION,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; '降7.11%' positive vs evidence -7.11
+RT-PR-EV-20261028-1225631230-S300806,280.30,280.300000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631484-S002585,40.35,40.350000,pass,ok,TRACE_AMOUNT,compliance-reviewer,
+RT-PR-EV-20261028-1225631484-S002585,3.63,3.630000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261028-1225631484-S002585,1229,0.122900,pass,ok,ROUNDED,compliance-reviewer,claim 1229万元 vs evidence 1229.41万元 (0.1229 vs 0.122941亿); within 1%
+RT-PR-EV-20261028-1225631484-S002585,4.45,4.450000,pass,ok,TRACE_AMOUNT,compliance-reviewer,
+RT-PR-EV-20261028-1225631484-S002585,217.16,217.160000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261028-1225631484-S002585,-4570.80,-0.457080,pass,ok,TRACE_AMOUNT,compliance-reviewer,-4570.80万元 = -0.45708亿元 in evidence
+RT-PR-EV-20261028-1225631484-S002585,-3347.93,-0.334793,pass,ok,TRACE_AMOUNT,compliance-reviewer,-3347.93万元 = -0.334793亿元 in evidence
+RT-PR-EV-20261028-1225631484-S002585,4230,0.423000,pass,ok,TRACE_AMOUNT,compliance-reviewer,4230万元 = 0.423亿元 in evidence
+RT-PR-EV-20261028-1225631484-S002585,4230,0.423000,pass,ok,TRACE_AMOUNT,compliance-reviewer,4230万元 = 0.423亿元 in evidence (repeat)
+RT-PR-EV-20261028-1225631484-S002585,2414.50,0.241450,pass,ok,TRACE_AMOUNT,compliance-reviewer,2414.50万元 = 0.24145亿元 in evidence
+RT-PR-EV-20261028-1225631484-S300806,40.35,40.350000,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631484-S300806,3.63,3.630000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631484-S300806,1229,0.122900,pass,ok,ROUNDED,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; 1229 vs evidence 1229.41万元 within 1%
+RT-PR-EV-20261028-1225631484-S300806,82.47,82.470000,pass,ok,SIGN_CONVENTION,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; '收窄82.47%' positive vs evidence -82.47
+RT-PR-EV-20261028-1225631484-S300806,4.45,4.450000,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261028-1225631484-S300806,217,217.000000,pass,ok,ROUNDED,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; 217 vs evidence 217.16 within 1%
+RT-PR-EV-20261028-1225631484-S300806,4230,0.423000,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; 4230万元 = 0.423亿元
+RT-PR-EV-20261028-1225631484-S300806,2415,0.241500,pass,ok,ROUNDED,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; 2415万元 vs evidence 2414.50万元 within 1%
+RT-PR-EV-20261029-1225636631-S300806,10.29,10.290000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636631-S300806,61.27,61.270000,pass,ok,SIGN_CONVENTION,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; '降61.27%' positive vs evidence -61.27
+RT-PR-EV-20261029-1225636631-S300806,51.94,51.940000,pass,ok,SIGN_CONVENTION,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; '降51.94%' positive vs evidence -51.94
+RT-PR-EV-20261029-1225636631-S300806,1.62,1.620000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636631-S300806,26.71,26.710000,pass,ok,SIGN_CONVENTION,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; '降26.71%' positive vs evidence -26.71
+RT-PR-EV-20261029-1225636631-S300806,9.86,9.860000,pass,ok,SIGN_CONVENTION,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; '降9.86%' positive vs evidence -9.86
+RT-PR-EV-20261029-1225636631-S603681,19.31,19.310000,pass,ok,TRACE_AMOUNT,compliance-reviewer,
+RT-PR-EV-20261029-1225636631-S603681,10.29,10.290000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261029-1225636631-S603681,3129,0.312900,pass,ok,ROUNDED,compliance-reviewer,3129万元 vs evidence 3129.34万元 (0.3129 vs 0.312934) within 1%
+RT-PR-EV-20261029-1225636631-S603681,61.27,61.270000,pass,ok,SIGN_CONVENTION,compliance-reviewer,'降61.27%' positive vs evidence -61.27
+RT-PR-EV-20261029-1225636631-S603681,1.62,1.620000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261029-1225636631-S603681,670,0.067000,pass,ok,ROUNDED,compliance-reviewer,670万元 vs evidence 669.78万元 (0.067 vs 0.066978) within 1%
+RT-PR-EV-20261029-1225636631-S603681,2460,0.246000,flag,unsupported,DERIVABLE_DIFF,compliance-reviewer,0.246亿 = 归母3129.34万 - 扣非669.78万 author-derived; not in evidence (guardrail flagged 0.246)
+RT-PR-EV-20261029-1225636631-S603681,26.71,26.710000,pass,ok,SIGN_CONVENTION,compliance-reviewer,'降26.71%' positive vs evidence -26.71
+RT-PR-EV-20261029-1225636631-S603681,9.86,9.860000,pass,ok,SIGN_CONVENTION,compliance-reviewer,'降9.86%' positive vs evidence -9.86
+RT-PR-EV-20261029-1225636631-S603681,10.69,10.690000,pass,ok,TRACE_PCT,compliance-reviewer,累计归母净利同比 +10.69% in evidence
+RT-PR-EV-20261029-1225636931-S001378,24.83,24.830000,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S001378,6693.78,0.669378,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; 6693.78万元 = 0.669378亿元
+RT-PR-EV-20261029-1225636931-S001378,+10.90,10.900000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S001378,+47.86,47.860000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S001378,+98.64,98.640000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S001378,-7483.90,-0.748390,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; -7483.90万元 = -0.74839亿元
+RT-PR-EV-20261029-1225636931-S001378,-127.02,-127.020000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S001378,2.7,2.700000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S001378,1652,0.165200,flag,unsupported,DERIVABLE_DIFF,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; 0.1652亿 = 归母6693.78万 - 扣非5042.06万 author-derived; not in evidence (guardrail 0.1652)
+RT-PR-EV-20261029-1225636931-S001378,+200.71,200.710000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S002585,10.9,10.900000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S002585,47.86,47.860000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S002585,98.64,98.640000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S002585,5.57,5.570000,pass,ok,LEVEL_VS_DECLINE,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; '增速降至5.57%' is positive level; evidence +5.57
+RT-PR-EV-20261029-1225636931-S002585,4.41,4.410000,pass,ok,LEVEL_VS_DECLINE,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; '增速降至4.41%' is positive level; evidence +4.41
+RT-PR-EV-20261029-1225636931-S002585,-7483.90,-0.748390,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; -7483.90万元 = -0.74839亿元
+RT-PR-EV-20261029-1225636931-S002585,127.02,127.020000,pass,ok,SIGN_CONVENTION,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; '降127.02%' positive vs evidence -127.02
+RT-PR-EV-20261029-1225636931-S002585,200.71,200.710000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S002859,24.83,24.830000,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S002859,10.90,10.900000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S002859,47.86,47.860000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S002859,98.64,98.640000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S002859,5.57,5.570000,pass,ok,LEVEL_VS_DECLINE,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; '增速降至5.57%' positive level; evidence +5.57
+RT-PR-EV-20261029-1225636931-S002859,4.41,4.410000,pass,ok,LEVEL_VS_DECLINE,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; '增速降至4.41%' positive level; evidence +4.41
+RT-PR-EV-20261029-1225636931-S002859,-7483.90,-0.748390,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; -7483.90万元 = -0.74839亿元
+RT-PR-EV-20261029-1225636931-S002859,127.02,127.020000,pass,ok,SIGN_CONVENTION,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; '降127.02%' positive vs evidence -127.02
+RT-PR-EV-20261029-1225636931-S002859,2.7,2.700000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S002859,+200.71,200.710000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S300566,+10.9,10.900000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S300566,+47.9,47.900000,pass,ok,ROUNDED,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; 47.9 vs evidence 47.86 within 1%
+RT-PR-EV-20261029-1225636931-S300566,+98.6,98.600000,pass,ok,ROUNDED,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; 98.6 vs evidence 98.64 within 1%
+RT-PR-EV-20261029-1225636931-S300566,5.6,5.600000,pass,ok,ROUNDED,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; 5.6 vs evidence 5.57 within 1% (level 放缓至)
+RT-PR-EV-20261029-1225636931-S300566,4.4,4.400000,pass,ok,ROUNDED,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; 4.4 vs evidence 4.41 within 1% (level 放缓至)
+RT-PR-EV-20261029-1225636931-S300566,-0.75,-0.750000,pass,ok,ROUNDED,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; -0.75 vs evidence -0.74839 within 1%
+RT-PR-EV-20261029-1225636931-S300566,-127,-127.000000,pass,ok,ROUNDED,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; -127 vs evidence -127.02 within 1%
+RT-PR-EV-20261029-1225636931-S300566,+200.71,200.710000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S300566,2.7,2.700000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S300566,1650,0.165000,flag,unsupported,DERIVABLE_DIFF,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; 0.165亿 = 归母6693.78万 - 扣非5042.06万 author-derived; not in evidence (guardrail 0.165)
+RT-PR-EV-20261029-1225636931-S300806,+10.90,10.900000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261029-1225636931-S300806,+47.86,47.860000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261029-1225636931-S300806,+98.64,98.640000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261029-1225636931-S300806,+200.71,200.710000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261029-1225636931-S300806,-7483.90,-0.748390,pass,ok,TRACE_AMOUNT,compliance-reviewer,-7483.90万元 = -0.74839亿元 in evidence
+RT-PR-EV-20261029-1225636931-S300806,-127.02,-127.020000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261029-1225636931-S300806,2.7,2.700000,pass,ok,TRACE_PCT,compliance-reviewer,
+RT-PR-EV-20261029-1225636931-S300806,1652,0.165200,flag,unsupported,DERIVABLE_DIFF,compliance-reviewer,0.1652亿 = 归母6693.78万 - 扣非5042.06万 author-derived; not in evidence (guardrail 0.1652)
+RT-PR-EV-20261029-1225636931-S603681,24.83,24.830000,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S603681,+10.9,10.900000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S603681,6693.78,0.669378,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; 6693.78万元 = 0.669378亿元
+RT-PR-EV-20261029-1225636931-S603681,+47.86,47.860000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S603681,+98.64,98.640000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S603681,+4.41,4.410000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; Q3 single-quarter net-profit YoY +4.41
+RT-PR-EV-20261029-1225636931-S603681,2.7,2.700000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S603681,-7483.90,-0.748390,pass,ok,TRACE_AMOUNT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's; -7483.90万元 = -0.74839亿元
+RT-PR-EV-20261029-1225636931-S603681,-127.02,-127.020000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225636931-S603681,+200.71,200.710000,pass,ok,TRACE_PCT,compliance-reviewer,cross-company brief (object != announcement); figure is evidence-company's
+RT-PR-EV-20261029-1225645718-S002475,190.90,190.900000,pass,ok,RANGE_NOTATION,compliance-reviewer,range endpoint 190.90 positive; guardrail erroneously flagged signed variant
+RT-PR-EV-20261029-1225645718-S002475,199.20,199.200000,pass,ok,RANGE_NOTATION,compliance-reviewer,upper range endpoint 199.20 positive; guardrail flagged -199.2
+RT-PR-EV-20261029-1225645718-S002475,15,15.000000,pass,ok,RANGE_NOTATION,compliance-reviewer,range endpoint 15.00% positive
+RT-PR-EV-20261029-1225645718-S002475,20,20.000000,pass,ok,RANGE_NOTATION,compliance-reviewer,upper growth endpoint 20.00% positive; guardrail flagged -20.0
+RT-PR-EV-20261029-1225645718-S002475,9.44,9.440000,pass,ok,RANGE_NOTATION,compliance-reviewer,range endpoint 9.44% positive
+RT-PR-EV-20261029-1225645718-S002475,16.71,16.710000,pass,ok,RANGE_NOTATION,compliance-reviewer,upper growth endpoint 16.71% positive; guardrail flagged -16.71
+RT-PR-EV-20261029-1225645718-S002475,25,25.000000,flag,unsupported,DERIVABLE_DIFF,compliance-reviewer,25亿元 part of author-computed 归母-扣非 range difference (25-44亿); not in evidence (guardrail -44.0)
+RT-PR-EV-20261029-1225645718-S002475,44,44.000000,flag,unsupported,DERIVABLE_DIFF,compliance-reviewer,44亿元 part of author-computed 归母-扣非 range difference (25-44亿); not in evidence (guardrail -44.0)
