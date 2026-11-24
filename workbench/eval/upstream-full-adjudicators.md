@@ -1,4 +1,4 @@
-# Four independent adjudicators on the 141-claim sheet, 2026-11-24
+﻿# Four independent adjudicators on the 141-claim sheet, 2026-11-24
 
 Each adjudicator was a fresh subagent with a distinct specialty identity, no
 access to checker or scorer code, no result reports, and no visibility of the
@@ -17,7 +17,7 @@ blind CSV and the frozen inputs in `report(1)/report/`.
 
 All five adjudicators and the checker produce **identical** value labels on all
 141 claims: 135 pass, 6 flag. The six flags are the derived differences
-`2460`, `1652` ×2, `1650`, `25` and `44`. Unanimity on value labelling is strong
+`2460`, `1652` Ã—2, `1650`, `25` and `44`. Unanimity on value labelling is strong
 evidence that the F4 rule is being applied consistently.
 
 ## Binding verdict
@@ -36,8 +36,8 @@ spec. The dissent is nonetheless valuable: it surfaced a real data defect.
 
 41 of the 66 briefs have a subject company that differs from the company named
 in their own frozen announcement. Examples: brief `...S300566` is titled
-激智科技 while its evidence announcement is 德冠新材; brief `...S001378` is
-titled 德冠新材 while its evidence announcement is 斯迪克. This looks like a
+æ¿€æ™ºç§‘æŠ€ while its evidence announcement is å¾·å† æ–°æ; brief `...S001378` is
+titled å¾·å† æ–°æ while its evidence announcement is æ–¯è¿ªå…‹. This looks like a
 fan-out association error in the upstream export, where one event's
 announcement was paired with several company tasks.
 
@@ -59,3 +59,4 @@ Five independent labellings agree unanimously on every value verdict across
 here, but all adjudicators are language models, not humans. It replaces the
 single-adjudicator pilot with a multi-rater check; it does not replace human
 adjudication.
+
