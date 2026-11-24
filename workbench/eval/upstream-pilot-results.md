@@ -17,7 +17,7 @@ section is never passed to the checker.
 | +41.15 | 41.150000 | pass | supported |
 | 6.42 | 6.420000 | pass | supported |
 | +180.90 | 180.900000 | pass | supported |
-| +470.17 | 470.170000 | pass | value-only |
+| +470.17 | 470.170000 | pass | supported |
 | 6.23 | 6.230000 | pass | supported |
 | 11.07 | 11.070000 | pass | supported |
 
@@ -45,7 +45,7 @@ section is never passed to the checker.
 |---|---:|---|---|
 | 25.74 | 25.740000 | pass | supported |
 | 46.05 | 46.050000 | pass | supported |
-| 36.87 | 36.870000 | pass | value-only |
+| 36.87 | 36.870000 | pass | supported |
 | 24.80 | 24.800000 | pass | value-only |
 | 280.30 | 280.300000 | pass | supported |
 | 3.32 | 3.320000 | pass | supported |
