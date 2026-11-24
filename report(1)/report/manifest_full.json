@@ -1,0 +1,541 @@
+{
+ "package": "Real-announcement research briefs — full set (upstream workflow output)",
+ "count": 66,
+ "inference_modes": {
+  "llm_written": 16,
+  "explicit_blank": 50
+ },
+ "status_dist": {
+  "WAITING_DATA": 49,
+  "WAITING_REVIEW": 10,
+  "FAILED": 7
+ },
+ "guardrail_rejections": [
+  {
+   "task_id": "RT-PR-EV-20261029-1225636631-S603681",
+   "violations": [
+    "0.246"
+   ]
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225636931-S001378",
+   "violations": [
+    "0.1652"
+   ]
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225636931-S002585",
+   "violations": [
+    "-5.57"
+   ]
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225636931-S002859",
+   "violations": [
+    "-5.57"
+   ]
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225636931-S300566",
+   "violations": [
+    "0.165"
+   ]
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225636931-S300806",
+   "violations": [
+    "0.1652"
+   ]
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225645718-S002475",
+   "violations": [
+    "-199.2",
+    "-20.0",
+    "-16.71",
+    "-44.0"
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "task_id": "RT-PR-EV-20261015-1225604423-S002463",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261015-1225604423-S002463.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261015-1225604423-S002916",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261015-1225604423-S002916.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261015-1225607002-S301308",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261015-1225607002-S301308.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261015-1225607002-S603986",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261015-1225607002-S603986.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261016-1225607427-S000977",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261016-1225607427-S000977.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261016-1225607427-S601138",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261016-1225607427-S601138.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261016-1225607427-S603019",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261016-1225607427-S603019.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261016-1225607428-HW",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261016-1225607428-HW.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261016-1225607428-NVDA",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261016-1225607428-NVDA.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261016-1225607428-S688041",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261016-1225607428-S688041.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261016-1225607428-S688256",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261016-1225607428-S688256.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261016-1225607636-S002463",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261016-1225607636-S002463.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261016-1225607636-S002916",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261016-1225607636-S002916.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261024-1225621037-S000636",
+   "status": "WAITING_REVIEW",
+   "inference_mode": "llm_written",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261024-1225621037-S000636.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261026-1225619948-S002859",
+   "status": "WAITING_REVIEW",
+   "inference_mode": "llm_written",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261026-1225619948-S002859.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261027-1225622456-S002837",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261027-1225622456-S002837.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261028-1225627804-S002463",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261028-1225627804-S002463.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261028-1225627804-S002916",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261028-1225627804-S002916.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261028-1225631230-S001378",
+   "status": "WAITING_REVIEW",
+   "inference_mode": "llm_written",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261028-1225631230-S001378.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261028-1225631230-S300566",
+   "status": "WAITING_REVIEW",
+   "inference_mode": "llm_written",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261028-1225631230-S300566.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261028-1225631230-S300806",
+   "status": "WAITING_REVIEW",
+   "inference_mode": "llm_written",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261028-1225631230-S300806.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261028-1225631343-S000977",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261028-1225631343-S000977.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261028-1225631343-S601138",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261028-1225631343-S601138.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261028-1225631343-S603019",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261028-1225631343-S603019.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261028-1225631484-S002585",
+   "status": "WAITING_REVIEW",
+   "inference_mode": "llm_written",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261028-1225631484-S002585.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261028-1225631484-S300806",
+   "status": "WAITING_REVIEW",
+   "inference_mode": "llm_written",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261028-1225631484-S300806.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225634414-S300308",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261029-1225634414-S300308.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225634414-S300394",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261029-1225634414-S300394.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225634414-S300502",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261029-1225634414-S300502.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225636631-S300806",
+   "status": "WAITING_REVIEW",
+   "inference_mode": "llm_written",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261029-1225636631-S300806.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225636631-S603681",
+   "status": "FAILED",
+   "inference_mode": "llm_written",
+   "violations": [
+    "0.246"
+   ],
+   "en_translation": "briefs_en/RT-PR-EV-20261029-1225636631-S603681.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225636931-S001378",
+   "status": "FAILED",
+   "inference_mode": "llm_written",
+   "violations": [
+    "0.1652"
+   ],
+   "en_translation": "briefs_en/RT-PR-EV-20261029-1225636931-S001378.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225636931-S002585",
+   "status": "FAILED",
+   "inference_mode": "llm_written",
+   "violations": [
+    "-5.57"
+   ],
+   "en_translation": "briefs_en/RT-PR-EV-20261029-1225636931-S002585.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225636931-S002859",
+   "status": "FAILED",
+   "inference_mode": "llm_written",
+   "violations": [
+    "-5.57"
+   ],
+   "en_translation": "briefs_en/RT-PR-EV-20261029-1225636931-S002859.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225636931-S300566",
+   "status": "FAILED",
+   "inference_mode": "llm_written",
+   "violations": [
+    "0.165"
+   ],
+   "en_translation": "briefs_en/RT-PR-EV-20261029-1225636931-S300566.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225636931-S300806",
+   "status": "FAILED",
+   "inference_mode": "llm_written",
+   "violations": [
+    "0.1652"
+   ],
+   "en_translation": "briefs_en/RT-PR-EV-20261029-1225636931-S300806.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225636931-S603681",
+   "status": "WAITING_REVIEW",
+   "inference_mode": "llm_written",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261029-1225636931-S603681.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225645718-S002475",
+   "status": "FAILED",
+   "inference_mode": "llm_written",
+   "violations": [
+    "-199.2",
+    "-20.0",
+    "-16.71",
+    "-44.0"
+   ],
+   "en_translation": "briefs_en/RT-PR-EV-20261029-1225645718-S002475.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225639532-S000977",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225639532-S000977.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225639532-S601138",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225639532-S601138.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225639532-S603019",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225639532-S603019.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225640437-S002156",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225640437-S002156.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225640437-S002185",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225640437-S002185.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225640437-S600584",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225640437-S600584.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225641389-S002371",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225641389-S002371.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225642947-S300308",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225642947-S300308.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225642947-S300394",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225642947-S300394.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225642947-S300502",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225642947-S300502.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225644948-S002371",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225644948-S002371.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225644948-S301308",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225644948-S301308.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225644948-S603986",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225644948-S603986.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225644948-S688012",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225644948-S688012.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225644948-S688120",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225644948-S688120.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225644948-S688126",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225644948-S688126.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225644948-S688347",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225644948-S688347.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225644948-S688981",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225644948-S688981.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225645369-S002475",
+   "status": "WAITING_REVIEW",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261030-1225645369-S002475.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261031-1225646685-S002371",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261031-1225646685-S002371.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261031-1225646685-S688012",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261031-1225646685-S688012.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261031-1225646685-S688120",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261031-1225646685-S688120.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261031-1225647311-S002156",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261031-1225647311-S002156.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261031-1225647311-S002185",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261031-1225647311-S002185.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261031-1225647311-S600584",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261031-1225647311-S600584.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261031-1225648565-S301018",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261031-1225648565-S301018.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261031-1225648934-S688126",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261031-1225648934-S688126.brief.en.md"
+  },
+  {
+   "task_id": "RT-PR-EV-20261112-1225669223-S688981",
+   "status": "WAITING_DATA",
+   "inference_mode": "explicit_blank",
+   "violations": [],
+   "en_translation": "briefs_en/RT-PR-EV-20261112-1225669223-S688981.brief.en.md"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "task_id": "RT-PR-EV-20261015-1225607002-S301308",
+ "announcement": {
+  "event_id": "EV-20261015-1225607002",
+  "title": "江波龙：2026年前三季度业绩预告",
+  "event_date": "2026-10-15",
+  "amount_yi": 139.0,
+  "pct_change": 864.55,
+  "summary": "# 江波龙：2026年前三季度业绩预告\n\n2026-10-15，江波龙（301308）发布《江波龙：2026年前三季度业绩预告》。\n巨潮公告ID: 1225607002；附件: http://static.cninfo.com.cn/finalpage/2026-10-15/1225607002.PDF\n（环节：存储模组）\n\n【PDF 正文摘录】\n证券代码：301308 证券简称：江波龙 公告编号",
+  "source_url": "http://static.cninfo.com.cn/finalpage/2026-10-15/1225607002.PDF"
+ },
+ "company": {
+  "company_id": "S301308",
+  "name": "江波龙",
+  "ticker": "301308",
+  "sector": "存储模组"
+ },
+ "related_predictions": [
+  {
+   "prediction_id": "PR-EV-20261015-1225607002-S301308",
+   "direction": "利好",
+   "rule_ids": "R1,R4"
+  },
+  {
+   "prediction_id": "PR-EV-20261015-1225607002-S603986",
+   "direction": "利好",
+   "rule_ids": "R4"
+  }
+ ],
+ "evidence": [
+  {
+   "source_url": "http://static.cninfo.com.cn/finalpage/2026-10-15/1225607002.PDF",
+   "excerpt": "# 江波龙：2026年前三季度业绩预告\n\n2026-10-15，江波龙（301308）发布《江波龙：2026年前三季度业绩预告》。\n巨潮公告ID: 1225607002；附件: http://static.cninfo.com.cn/finalpage/2026-10-15/1225607002.PDF\n（环节：存储模组）\n\n【PDF 正文摘录】\n证券代码：301308 证券简称：江波龙 公告编号"
+  }
+ ],
+ "data_cutoff": "2026-11-23T13:39:07",
+ "source_version": "icg-store@2026-11-23T06:58:19",
+ "workflow_version": "wf-earnings-v1.0"
+}

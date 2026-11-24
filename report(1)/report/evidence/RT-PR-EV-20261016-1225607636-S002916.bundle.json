@@ -1,0 +1,39 @@
+{
+ "task_id": "RT-PR-EV-20261016-1225607636-S002916",
+ "announcement": {
+  "event_id": "EV-20261016-1225607636",
+  "title": "深南电路：2026年前三季度业绩预告",
+  "event_date": "2026-10-16",
+  "amount_yi": null,
+  "pct_change": 74.13,
+  "summary": "# 深南电路：2026年前三季度业绩预告\n\n2026-10-16，深南电路（002916）发布《深南电路：2026年前三季度业绩预告》。\n巨潮公告ID: 1225607636；附件: http://static.cninfo.com.cn/finalpage/2026-10-16/1225607636.PDF\n（环节：PCB）\n\n【PDF 正文摘录】\n2、业绩预告情况：预计净利润为正值且属于同向上",
+  "source_url": "http://static.cninfo.com.cn/finalpage/2026-10-16/1225607636.PDF"
+ },
+ "company": {
+  "company_id": "S002916",
+  "name": "深南电路",
+  "ticker": "002916",
+  "sector": "PCB"
+ },
+ "related_predictions": [
+  {
+   "prediction_id": "PR-EV-20261016-1225607636-S002463",
+   "direction": "利好",
+   "rule_ids": "R4"
+  },
+  {
+   "prediction_id": "PR-EV-20261016-1225607636-S002916",
+   "direction": "利好",
+   "rule_ids": "R1,R4"
+  }
+ ],
+ "evidence": [
+  {
+   "source_url": "http://static.cninfo.com.cn/finalpage/2026-10-16/1225607636.PDF",
+   "excerpt": "# 深南电路：2026年前三季度业绩预告\n\n2026-10-16，深南电路（002916）发布《深南电路：2026年前三季度业绩预告》。\n巨潮公告ID: 1225607636；附件: http://static.cninfo.com.cn/finalpage/2026-10-16/1225607636.PDF\n（环节：PCB）\n\n【PDF 正文摘录】\n2、业绩预告情况：预计净利润为正值且属于同向上"
+  }
+ ],
+ "data_cutoff": "2026-11-23T13:39:10",
+ "source_version": "icg-store@2026-11-23T06:58:19",
+ "workflow_version": "wf-earnings-v1.0"
+}

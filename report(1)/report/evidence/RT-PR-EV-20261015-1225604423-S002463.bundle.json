@@ -1,0 +1,39 @@
+{
+ "task_id": "RT-PR-EV-20261015-1225604423-S002463",
+ "announcement": {
+  "event_id": "EV-20261015-1225604423",
+  "title": "沪电股份：2026年前三季度业绩预告",
+  "event_date": "2026-10-15",
+  "amount_yi": null,
+  "pct_change": 100.54,
+  "summary": "# 沪电股份：2026年前三季度业绩预告\n\n2026-10-15，沪电股份（002463）发布《沪电股份：2026年前三季度业绩预告》。\n巨潮公告ID: 1225604423；附件: http://static.cninfo.com.cn/finalpage/2026-10-15/1225604423.PDF\n（环节：PCB）\n\n【PDF 正文摘录】\n一、本期业绩预计情况 1、业绩预告期间：202",
+  "source_url": "http://static.cninfo.com.cn/finalpage/2026-10-15/1225604423.PDF"
+ },
+ "company": {
+  "company_id": "S002463",
+  "name": "沪电股份",
+  "ticker": "002463",
+  "sector": "PCB"
+ },
+ "related_predictions": [
+  {
+   "prediction_id": "PR-EV-20261015-1225604423-S002463",
+   "direction": "利好",
+   "rule_ids": "R1,R4"
+  },
+  {
+   "prediction_id": "PR-EV-20261015-1225604423-S002916",
+   "direction": "利好",
+   "rule_ids": "R4"
+  }
+ ],
+ "evidence": [
+  {
+   "source_url": "http://static.cninfo.com.cn/finalpage/2026-10-15/1225604423.PDF",
+   "excerpt": "# 沪电股份：2026年前三季度业绩预告\n\n2026-10-15，沪电股份（002463）发布《沪电股份：2026年前三季度业绩预告》。\n巨潮公告ID: 1225604423；附件: http://static.cninfo.com.cn/finalpage/2026-10-15/1225604423.PDF\n（环节：PCB）\n\n【PDF 正文摘录】\n一、本期业绩预计情况 1、业绩预告期间：202"
+  }
+ ],
+ "data_cutoff": "2026-11-23T13:39:06",
+ "source_version": "icg-store@2026-11-23T06:58:19",
+ "workflow_version": "wf-earnings-v1.0"
+}

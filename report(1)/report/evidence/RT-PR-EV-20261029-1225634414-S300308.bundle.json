@@ -1,0 +1,44 @@
+{
+ "task_id": "RT-PR-EV-20261029-1225634414-S300308",
+ "announcement": {
+  "event_id": "EV-20261029-1225634414",
+  "title": "天孚通信：2026年三季度报告",
+  "event_date": "2026-10-29",
+  "amount_yi": 8.79,
+  "pct_change": 55.3,
+  "summary": "天孚通信发布2026年三季报：第三季度营业收入19.23亿元，同比增长31.50%；归母净利润8.79亿元，同比增长55.30%。年初至报告期末营业收入47.51亿元，同比增长21.25%；归母净利润20.83亿元，同比增长42.18%。业绩增长主要得益于全球人工智能行业加速发展与数据中心建设，带动高速光器件产品需求持续稳定增长。",
+  "source_url": "http://static.cninfo.com.cn/finalpage/2026-10-29/1225634414.PDF"
+ },
+ "company": {
+  "company_id": "S300308",
+  "name": "中际旭创",
+  "ticker": "300308",
+  "sector": "光模块"
+ },
+ "related_predictions": [
+  {
+   "prediction_id": "PR-EV-20261029-1225634414-S300308",
+   "direction": "利好",
+   "rule_ids": "R4"
+  },
+  {
+   "prediction_id": "PR-EV-20261029-1225634414-S300394",
+   "direction": "利好",
+   "rule_ids": "R1,R4"
+  },
+  {
+   "prediction_id": "PR-EV-20261029-1225634414-S300502",
+   "direction": "利好",
+   "rule_ids": "R4"
+  }
+ ],
+ "evidence": [
+  {
+   "source_url": "http://static.cninfo.com.cn/finalpage/2026-10-29/1225634414.PDF",
+   "excerpt": "天孚通信发布2026年三季报：第三季度营业收入19.23亿元，同比增长31.50%；归母净利润8.79亿元，同比增长55.30%。年初至报告期末营业收入47.51亿元，同比增长21.25%；归母净利润20.83亿元，同比增长42.18%。业绩增长主要得益于全球人工智能行业加速发展与数据中心建设，带动高速光器件产品需求持续稳定增长。"
+  }
+ ],
+ "data_cutoff": "2026-11-23T13:39:13",
+ "source_version": "icg-store@2026-11-23T06:58:19",
+ "workflow_version": "wf-earnings-v1.0"
+}
