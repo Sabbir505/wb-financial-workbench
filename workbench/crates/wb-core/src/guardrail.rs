@@ -181,7 +181,21 @@ pub(crate) fn scan_numbers(text: &str) -> Vec<RawNumber> {
 
     let mut out = Vec::new();
     for m in num_re.find_iter(text) {
-        let (start, end) = (m.start(), m.end());
+        let (mut start, end) = (m.start(), m.end());
+        // A hyphen after a number or unit is a range separator, not a unary
+        // minus: "15%-20%" names 15% and 20%, not -20%. The announcement may
+        // write the same range with ～. Strip the sign so both forms scan the
+        // same way (found on the 立讯精密 forecast, 2026-11-24).
+        let mut raw = m.as_str().to_string();
+        if raw.starts_with('-') {
+            let prev = text[..start].chars().next_back();
+            if prev.map(|c| c.is_ascii_digit() || matches!(c, '.' | ',' | '%' | '万' | '亿' | '元'))
+                .unwrap_or(false)
+            {
+                raw.remove(0);
+                start += 1;
+            }
+        }
         if excluded.iter().any(|(s, e)| start >= *s && end <= *e) {
             continue;
         }
@@ -200,8 +214,7 @@ pub(crate) fn scan_numbers(text: &str) -> Vec<RawNumber> {
         if !prev_ok || !next_ok {
             continue;
         }
-        let raw = m.as_str();
-        if is_period_label(text, end, raw) {
+        if is_period_label(text, end, &raw) {
             continue;
         }
         let is_pct = pct_re
@@ -586,6 +599,39 @@ mod tests {
         let g = check_with_facts(claim, &facts, &GuardrailConfig::default());
         assert_eq!(g.violation_tokens(), Vec::<String>::new(), "{:?}", g.violations);
         assert_eq!(g.binding_mismatch_count(), 0, "{:?}", g.bindings);
+    }
+
+    /// Real upstream case (S002585/S002859): "增速降至5.57%" states a level,
+    /// not a negative growth rate. The word 至 must not turn the value into -5.57.
+    #[test]
+    fn level_after_zhi_is_not_flagged() {
+        let evidence = "第三季度单季营收8.90亿元，同比增长5.57%，归母净利润2092.60万元，同比增长4.41%。";
+        let facts = binding::facts_from_text(
+            evidence,
+            Period::unknown(),
+            binding::FactSource::Excerpt,
+            "summary",
+        );
+        let claim = "Q3单季营收、净利增速降至5.57%、4.41%。";
+        let g = check_with_facts(claim, &facts, &GuardrailConfig::default());
+        assert_eq!(g.violation_tokens(), Vec::<String>::new(), "{:?}", g.violations);
+    }
+
+    /// Real upstream case (立讯精密 annual forecast): the announcement writes
+    /// ranges with ～, the brief writes them with a hyphen. 190.90-199.20 must
+    /// not become a negative claim -199.20.
+    #[test]
+    fn range_hyphen_is_not_a_minus_sign() {
+        let evidence = "预计归母净利润190.90亿元～199.20亿元，同比增长15.00%～20.00%；扣非净利润155.07亿元～165.37亿元，同比增长9.44%～16.71%。";
+        let facts = binding::facts_from_text(
+            evidence,
+            Period::unknown(),
+            binding::FactSource::Excerpt,
+            "summary",
+        );
+        let claim = "2026年归母净利190.90-199.20亿元，同比增15%-20%；扣非同比增9.44%-16.71%。";
+        let g = check_with_facts(claim, &facts, &GuardrailConfig::default());
+        assert_eq!(g.violation_tokens(), Vec::<String>::new(), "{:?}", g.violations);
     }
 
     /// A binding mismatch is advisory: it must not change the value verdict.
