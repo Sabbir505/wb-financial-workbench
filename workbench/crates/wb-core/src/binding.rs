@@ -948,6 +948,64 @@ fn accounts_before(text: &str, upto: usize) -> Vec<String> {
     accounts_in_range(text, start, upto)
 }
 
+/// Period cues often sit in an earlier clause of the same sentence:
+/// "第三季度单季营业收入22.99亿元，同比增长71.97%，归母净利润3.51亿元，
+/// 同比增长470.17%". A number in the last clause describes the Q3 single
+/// quarter, even though its own clause has no period word.
+/// Like `parse_period`, but returns the last period expression by position.
+/// A title such as 2026年三季度报告 must not override the later 前三季度 that
+/// describes the cumulative figures in the same sentence.
+fn parse_period_last(text: &str) -> Option<Period> {
+    let mut best: Option<(usize, Period)> = None;
+    for re in period_regexes() {
+        for caps in re.captures_iter(text) {
+            let m = caps.get(0)?;
+            let year = caps.name("y").and_then(|v| v.as_str().parse::<i32>().ok());
+            let span = if let Some(q) = caps.name("q") {
+                span_from_quarter_token(q.as_str())
+            } else if let Some(s) = caps.name("s") {
+                span_from_cn(s.as_str())
+            } else if re.as_str().contains("M") {
+                PeriodSpan::M9
+            } else if re.as_str().contains("H") {
+                PeriodSpan::H1
+            } else if re.as_str().contains("FY") {
+                PeriodSpan::Fy
+            } else {
+                PeriodSpan::Unknown
+            };
+            if year.is_some() || span != PeriodSpan::Unknown {
+                let p = Period { year, span };
+                if best.as_ref().map_or(true, |(pos, _)| m.start() >= *pos) {
+                    best = Some((m.start(), p));
+                }
+            }
+        }
+    }
+    best.map(|(_, p)| p)
+}
+
+fn period_before(text: &str, upto: usize) -> Option<Period> {
+    let start = sentence_start(text, upto);
+    let prefix = text.get(start..upto)?;
+    let boundaries = "，,；;：:\n。！？";
+    let mut end = prefix.len();
+    loop {
+        let segment = prefix.get(..end)?;
+        if let Some(p) = parse_period_last(segment) {
+            return Some(p);
+        }
+        let cut = boundaries
+            .char_indices()
+            .filter_map(|(_, c)| segment.rfind(c))
+            .max()?;
+        if cut == 0 {
+            return None;
+        }
+        end = cut;
+    }
+}
+
 pub(crate) fn cue_for(text: &str, raw: &RawNumber, default_period: Period) -> ClaimCue {
     let (clause_start, clause_end) = clause_bounds(text, raw.start, raw.end);
     let clause = &text[clause_start..clause_end];
@@ -955,7 +1013,9 @@ pub(crate) fn cue_for(text: &str, raw: &RawNumber, default_period: Period) -> Cl
     let rel_end = raw.end - clause_start;
     let nearest = nearest_alias(clause, rel_start, rel_end);
     let (unit, scale) = unit_from_suffix(text, raw.end, raw.is_pct);
-    let period = parse_period(clause).unwrap_or(default_period);
+    let period = parse_period(clause)
+        .or_else(|| period_before(text, clause_start))
+        .unwrap_or(default_period);
     let comparison = comparison_in(clause);
     let growth = unit == Unit::Percent
         && (comparison != Comparison::None
@@ -1534,6 +1594,17 @@ mod tests {
                 span: PeriodSpan::Q3
             })
         );
+    }
+
+    #[test]
+    fn prose_fact_inherits_period_from_preceding_clause() {
+        let text = "第三季度单季营业收入22.99亿元，同比增长71.97%，归母净利润3.51亿元，同比增长470.17%。";
+        let facts = facts_from_text(text, Period::unknown(), FactSource::Excerpt, "summary");
+        let f = facts
+            .iter()
+            .find(|f| f.native == 470.17)
+            .expect("470.17 fact");
+        assert_eq!(f.period.span, PeriodSpan::Q3, "{f:?}");
     }
 
     #[test]

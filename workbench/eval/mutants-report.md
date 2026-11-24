@@ -6,7 +6,7 @@ Detection means the mutated claim is a value violation or a binding mismatch.
 
 | Class | Mutants | Detected | Rate | Value flags | Binding mismatches | Token not scanned |
 |---|---:|---:|---:|---:|---:|---:|
-| period | 17 | 0 | 0.0% | 0 | 0 | 0 |
+| period | 17 | 9 | 52.9% | 0 | 9 | 0 |
 | scope | 41 | 26 | 63.4% | 2 | 24 | 0 |
 | sign | 141 | 117 | 83.0% | 117 | 0 | 4 |
 | unit_scale | 60 | 37 | 61.7% | 37 | 0 | 0 |
@@ -16,16 +16,16 @@ Detection means the mutated claim is a value violation or a binding mismatch.
 
 ### period
 
-- claim +470.17 -> +470.17, binding value-only
-  task RT-PR-EV-20261024-1225621037-S000636 (row 12)
-- claim 36.87 -> 36.87, binding value-only
-  task RT-PR-EV-20261028-1225631230-S001378 (row 47)
 - claim 24.80 -> 24.80, binding value-only
   task RT-PR-EV-20261028-1225631230-S001378 (row 50)
-- claim +36.87 -> +36.87, binding supported
-  task RT-PR-EV-20261028-1225631230-S300566 (row 68)
 - claim -24.80 -> -24.80, binding supported
   task RT-PR-EV-20261028-1225631230-S300566 (row 72)
+- claim 24.80 -> 24.80, binding supported
+  task RT-PR-EV-20261028-1225631230-S300806 (row 106)
+- claim 670 -> 670, binding supported
+  task RT-PR-EV-20261029-1225636631-S603681 (row 207)
+- claim 5.57 -> 5.57, binding supported
+  task RT-PR-EV-20261029-1225636931-S002859 (row 283)
 
 ### scope
 
@@ -68,7 +68,7 @@ Detection means the mutated claim is a value violation or a binding mismatch.
 
 ### value
 
-- claim +470.17 -> +472.17, binding value-only
+- claim +470.17 -> +472.17, binding supported
   task RT-PR-EV-20261024-1225621037-S000636 (row 11)
 - claim 6.23 -> 6.42, binding supported
   task RT-PR-EV-20261024-1225621037-S000636 (row 14)
@@ -80,9 +80,10 @@ Detection means the mutated claim is a value violation or a binding mismatch.
   task RT-PR-EV-20261028-1225631230-S300806 (row 117)
 
 Interpretation. These are deterministic coverage probes, not human-error accuracy.
-Period mutants were almost never detected because prose-derived facts carry no
-explicit period, so the period dimension is not comparable; this is a real
-coverage gap. Sign misses are expected where both-signed decline facts make
+Period detection improved after adding clause-level period inheritance to
+prose facts, but 8 of 17 swaps remain undetected; those cases need per-claim
+review and are not claimed as covered. Sign misses are expected where
+both-signed decline facts make
 the flip equivalent by design. Several value misses occur because the mutated
 number equals another number already present in the evidence pack, for example
 6.23 changed to 6.42 where 6.42 is a listed net-profit value; the checker then

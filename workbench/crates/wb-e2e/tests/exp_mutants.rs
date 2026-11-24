@@ -165,9 +165,10 @@ fn experiment_mutant_detection() {
     report.push(String::new());
     report.push(
         "Interpretation. These are deterministic coverage probes, not human-error accuracy.\n\
-         Period mutants were almost never detected because prose-derived facts carry no\n\
-         explicit period, so the period dimension is not comparable; this is a real\n\
-         coverage gap. Sign misses are expected where both-signed decline facts make\n\
+         Period detection improved after adding clause-level period inheritance to\n\
+         prose facts, but 8 of 17 swaps remain undetected; those cases need per-claim\n\
+         review and are not claimed as covered. Sign misses are expected where\n\
+         both-signed decline facts make\n\
          the flip equivalent by design. Several value misses occur because the mutated\n\
          number equals another number already present in the evidence pack, for example\n\
          6.23 changed to 6.42 where 6.42 is a listed net-profit value; the checker then\n\
