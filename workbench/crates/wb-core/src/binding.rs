@@ -924,11 +924,6 @@ fn accounts_in_range(text: &str, from: usize, to: usize) -> Vec<String> {
     found.into_iter().map(|(_, id)| id).collect()
 }
 
-/// Rightmost non-growth account alias in a byte range.
-fn account_in_range(text: &str, from: usize, to: usize) -> Option<String> {
-    accounts_in_range(text, from, to).into_iter().last()
-}
-
 /// The account a growth rate describes can sit in the preceding clause:
 /// "营业收入19.40亿元，同比增长27.10%". Search back to the sentence boundary
 /// only, after the current clause has been checked. Without this lookup the
@@ -946,11 +941,6 @@ fn sentence_start(text: &str, upto: usize) -> usize {
                 .unwrap_or(0)
         })
         .unwrap_or(0)
-}
-
-fn account_before(text: &str, upto: usize) -> Option<String> {
-    let start = sentence_start(text, upto);
-    account_in_range(text, start, upto)
 }
 
 fn accounts_before(text: &str, upto: usize) -> Vec<String> {
