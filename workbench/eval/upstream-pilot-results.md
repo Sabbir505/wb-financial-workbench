@@ -17,7 +17,7 @@ section is never passed to the checker.
 | +41.15 | 41.150000 | pass | supported |
 | 6.42 | 6.420000 | pass | supported |
 | +180.90 | 180.900000 | pass | supported |
-| +470.17 | 470.170000 | pass | supported |
+| +470.17 | 470.170000 | pass | value-only |
 | 6.23 | 6.230000 | pass | supported |
 | 11.07 | 11.070000 | pass | supported |
 
@@ -45,11 +45,11 @@ section is never passed to the checker.
 |---|---:|---|---|
 | 25.74 | 25.740000 | pass | supported |
 | 46.05 | 46.050000 | pass | supported |
-| 36.87 | 36.870000 | pass | supported |
-| 24.80 | 24.800000 | pass | supported |
+| 36.87 | 36.870000 | pass | value-only |
+| 24.80 | 24.800000 | pass | value-only |
 | 280.30 | 280.300000 | pass | supported |
 | 3.32 | 3.320000 | pass | supported |
-| 7.11 | 7.110000 | pass | supported |
+| 7.11 | 7.110000 | pass | value-only |
 
 | RT-PR-EV-20261028-1225631484-S002585 | 双星新材 | WAITING_REVIEW | [] | {} | full |
 
@@ -61,7 +61,7 @@ section is never passed to the checker.
 | 3.63 | 3.630000 | pass | supported |
 | 1229 | 0.122900 | pass | supported |
 | 4.45 | 4.450000 | pass | value-only |
-| 217.16 | 217.160000 | pass | supported |
+| 217.16 | 217.160000 | pass | value-only |
 | -4570.80 | -0.457080 | pass | supported |
 | -3347.93 | -0.334793 | pass | supported |
 | 4230 | 0.423000 | pass | value-only |
