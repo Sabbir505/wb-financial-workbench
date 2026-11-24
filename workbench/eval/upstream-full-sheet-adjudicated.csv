@@ -1,0 +1,142 @@
+task_id,claim_raw,claim_value,independent_value_label,independent_binding_label,reason_code,adjudicator,notes
+RT-PR-EV-20261024-1225621037-S000636,57.99,57.990000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,前三季营业收入57.99亿; in summary/excerpt and deterministic revenue
+RT-PR-EV-20261024-1225621037-S000636,+41.15,41.150000,pass,ok,TRACE_PCT,blind-subagent-v2,营收同比+41.15%; in excerpt and deterministic yoy_first
+RT-PR-EV-20261024-1225621037-S000636,6.42,6.420000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,前三季归母净利润6.42亿; in excerpt and deterministic net_profit
+RT-PR-EV-20261024-1225621037-S000636,+180.90,180.900000,pass,ok,TRACE_PCT,blind-subagent-v2,归母净利润同比+180.90%; in excerpt
+RT-PR-EV-20261024-1225621037-S000636,+470.17,470.170000,pass,ok,TRACE_PCT,blind-subagent-v2,Q3单季归母净利润同比+470.17%; in excerpt
+RT-PR-EV-20261024-1225621037-S000636,6.23,6.230000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,经营活动现金流量净额6.23亿; in excerpt and deterministic ocf
+RT-PR-EV-20261024-1225621037-S000636,11.07,11.070000,pass,ok,TRACE_PCT,blind-subagent-v2,净利率约11.07%; deterministic net_margin_pct
+RT-PR-EV-20261026-1225619948-S002859,19.40,19.400000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,年初至报告期末营收19.40亿; in excerpt
+RT-PR-EV-20261026-1225619948-S002859,27.10,27.100000,pass,ok,TRACE_PCT,blind-subagent-v2,营收同比27.10%; in excerpt
+RT-PR-EV-20261026-1225619948-S002859,2.23,2.230000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,前三季归母净利润2.23亿; in excerpt
+RT-PR-EV-20261026-1225619948-S002859,26.93,26.930000,pass,ok,TRACE_PCT,blind-subagent-v2,归母净利润同比26.93%; in excerpt
+RT-PR-EV-20261026-1225619948-S002859,42.07,42.070000,pass,ok,TRACE_PCT,blind-subagent-v2,固定资产较期初上升42.07%; in excerpt
+RT-PR-EV-20261026-1225619948-S002859,9.07,9.070000,pass,ok,TRACE_PCT,blind-subagent-v2,扣非净利润同比9.07%; in excerpt
+RT-PR-EV-20261026-1225619948-S002859,3692.58,0.369258,pass,ok,TRACE_AMOUNT,blind-subagent-v2,非经常性损益3692.58万元=0.369258亿; in excerpt
+RT-PR-EV-20261026-1225619948-S002859,1.63,1.630000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,经营活动现金流量净额1.63亿; in excerpt and deterministic ocf
+RT-PR-EV-20261026-1225619948-S002859,21.14,21.140000,pass,ok,SIGN_CONVENTION,blind-subagent-v2,Decline 降21.14% written as positive magnitude; evidence has -21.14 (同比下降21.14%). Same fact and scope
+RT-PR-EV-20261028-1225631230-S001378,25.74,25.740000,pass,ok,TRACE_PCT,blind-subagent-v2,前三季营收同比增25.74%; in excerpt
+RT-PR-EV-20261028-1225631230-S001378,46.05,46.050000,pass,ok,TRACE_PCT,blind-subagent-v2,扣非净利润同比增46.05%; in excerpt
+RT-PR-EV-20261028-1225631230-S001378,36.87,36.870000,pass,ok,TRACE_PCT,blind-subagent-v2,Q3营收同比增36.87%; in excerpt and deterministic yoy_first
+RT-PR-EV-20261028-1225631230-S001378,24.80,24.800000,pass,ok,SIGN_CONVENTION,blind-subagent-v2,Q3归母净利降24.80% written as positive magnitude; evidence has -24.80 (同比下降24.80%)
+RT-PR-EV-20261028-1225631230-S001378,280.30,280.300000,pass,ok,TRACE_PCT,blind-subagent-v2,在建工程较期初增长280.30%; in excerpt
+RT-PR-EV-20261028-1225631230-S001378,3.32,3.320000,pass,ok,TRACE_PCT,blind-subagent-v2,单季净利率约3.32%; deterministic net_margin_pct
+RT-PR-EV-20261028-1225631230-S001378,7.11,7.110000,pass,ok,SIGN_CONVENTION,blind-subagent-v2,经营现金流同比降7.11% written as positive magnitude; evidence has -7.11
+RT-PR-EV-20261028-1225631230-S300566,+25.74,25.740000,pass,ok,TRACE_PCT,blind-subagent-v2,前三季营收+25.74%; in excerpt
+RT-PR-EV-20261028-1225631230-S300566,+30.60,30.600000,pass,ok,TRACE_PCT,blind-subagent-v2,归母净利+30.60%; in excerpt
+RT-PR-EV-20261028-1225631230-S300566,+46.05,46.050000,pass,ok,TRACE_PCT,blind-subagent-v2,扣非+46.05%; in excerpt
+RT-PR-EV-20261028-1225631230-S300566,+36.87,36.870000,pass,ok,TRACE_PCT,blind-subagent-v2,Q3营收+36.87%; in excerpt
+RT-PR-EV-20261028-1225631230-S300566,-24.80,-24.800000,pass,ok,TRACE_PCT,blind-subagent-v2,"Q3归母净利-24.80%; evidence -24.80 (下降24.80%), exact sign"
+RT-PR-EV-20261028-1225631230-S300566,3.32,3.320000,pass,ok,TRACE_PCT,blind-subagent-v2,单季净利率约3.32%; deterministic net_margin_pct
+RT-PR-EV-20261028-1225631230-S300566,1.41,1.410000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,经营现金流净额1.41亿; in excerpt
+RT-PR-EV-20261028-1225631230-S300566,-7.11,-7.110000,pass,ok,TRACE_PCT,blind-subagent-v2,经营现金流同比-7.11%; evidence -7.11
+RT-PR-EV-20261028-1225631230-S300566,+280.30,280.300000,pass,ok,TRACE_PCT,blind-subagent-v2,在建工程较期初+280.30%; in excerpt
+RT-PR-EV-20261028-1225631230-S300806,13.90,13.900000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,前三季营收13.90亿; in excerpt
+RT-PR-EV-20261028-1225631230-S300806,25.74,25.740000,pass,ok,TRACE_PCT,blind-subagent-v2,营收增25.74%; in excerpt
+RT-PR-EV-20261028-1225631230-S300806,7770.17,0.777017,pass,ok,TRACE_AMOUNT,blind-subagent-v2,前三季归母净利7770.17万元=0.777017亿; in excerpt
+RT-PR-EV-20261028-1225631230-S300806,30.60,30.600000,pass,ok,TRACE_PCT,blind-subagent-v2,归母净利增30.60%; in excerpt
+RT-PR-EV-20261028-1225631230-S300806,46.05,46.050000,pass,ok,TRACE_PCT,blind-subagent-v2,扣非增46.05%; in excerpt
+RT-PR-EV-20261028-1225631230-S300806,36.87,36.870000,pass,ok,TRACE_PCT,blind-subagent-v2,Q3营收增36.87%; in excerpt
+RT-PR-EV-20261028-1225631230-S300806,24.80,24.800000,pass,ok,SIGN_CONVENTION,blind-subagent-v2,归母净利降24.80% written as positive magnitude; evidence -24.80
+RT-PR-EV-20261028-1225631230-S300806,3.32,3.320000,pass,ok,TRACE_PCT,blind-subagent-v2,单季净利率约3.32%; deterministic net_margin_pct
+RT-PR-EV-20261028-1225631230-S300806,1.41,1.410000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,经营现金流净额1.41亿; in excerpt
+RT-PR-EV-20261028-1225631230-S300806,7.11,7.110000,pass,ok,SIGN_CONVENTION,blind-subagent-v2,经营现金流同比降7.11% written as positive magnitude; evidence -7.11
+RT-PR-EV-20261028-1225631230-S300806,280.30,280.300000,pass,ok,TRACE_PCT,blind-subagent-v2,在建工程较期初增280.30%; in excerpt
+RT-PR-EV-20261028-1225631484-S002585,40.35,40.350000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,前三季营收40.35亿; in excerpt and deterministic revenue
+RT-PR-EV-20261028-1225631484-S002585,3.63,3.630000,pass,ok,TRACE_PCT,blind-subagent-v2,营收同比3.63%; in excerpt and deterministic yoy_first
+RT-PR-EV-20261028-1225631484-S002585,1229,0.122900,pass,ok,ROUNDED,blind-subagent-v2,归母净利1229万元(0.1229亿) rounded from 1229.41万元(0.122941亿) in excerpt
+RT-PR-EV-20261028-1225631484-S002585,4.45,4.450000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,经营性现金流净额4.45亿; in excerpt
+RT-PR-EV-20261028-1225631484-S002585,217.16,217.160000,pass,ok,TRACE_PCT,blind-subagent-v2,经营现金流同比217.16%; in excerpt
+RT-PR-EV-20261028-1225631484-S002585,-4570.80,-0.457080,pass,ok,TRACE_AMOUNT,blind-subagent-v2,扣非净利-4570.80万元=-0.45708亿; in excerpt
+RT-PR-EV-20261028-1225631484-S002585,-3347.93,-0.334793,pass,ok,TRACE_AMOUNT,blind-subagent-v2,单三季度归母净利-3347.93万元=-0.334793亿; in excerpt
+RT-PR-EV-20261028-1225631484-S002585,4230,0.423000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,公允价值变动损益4230万元=0.423亿; in excerpt
+RT-PR-EV-20261028-1225631484-S002585,4230,0.423000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,公允价值变动损益4230万元=0.423亿; in excerpt (repeat)
+RT-PR-EV-20261028-1225631484-S002585,2414.50,0.241450,pass,ok,TRACE_AMOUNT,blind-subagent-v2,政府补助2414.50万元=0.24145亿; in excerpt
+RT-PR-EV-20261028-1225631484-S300806,40.35,40.350000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,前三季营收40.35亿; in excerpt and deterministic revenue
+RT-PR-EV-20261028-1225631484-S300806,3.63,3.630000,pass,ok,TRACE_PCT,blind-subagent-v2,营收同比增3.63%; in excerpt
+RT-PR-EV-20261028-1225631484-S300806,1229,0.122900,pass,ok,ROUNDED,blind-subagent-v2,归母净利1229万元 rounded from 1229.41万元 in excerpt
+RT-PR-EV-20261028-1225631484-S300806,82.47,82.470000,pass,ok,TRACE_PCT,blind-subagent-v2,亏损收窄82.47%; positive 82.47 literally in excerpt
+RT-PR-EV-20261028-1225631484-S300806,4.45,4.450000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,经营性现金流4.45亿; in excerpt
+RT-PR-EV-20261028-1225631484-S300806,217,217.000000,pass,ok,ROUNDED,blind-subagent-v2,现金流同比增217% rounded from 217.16% in excerpt (within 1%)
+RT-PR-EV-20261028-1225631484-S300806,4230,0.423000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,公允价值变动收益4230万元=0.423亿; in excerpt
+RT-PR-EV-20261028-1225631484-S300806,2415,0.241500,pass,ok,ROUNDED,blind-subagent-v2,政府补助2415万元=0.2415亿 rounded from 2414.50万元(0.24145亿)
+RT-PR-EV-20261029-1225636631-S300806,10.29,10.290000,pass,ok,TRACE_PCT,blind-subagent-v2,营收同比增10.29%; in excerpt and deterministic yoy_first
+RT-PR-EV-20261029-1225636631-S300806,61.27,61.270000,pass,ok,SIGN_CONVENTION,blind-subagent-v2,归母净利降61.27% written as positive magnitude; evidence -61.27 pct_change_event
+RT-PR-EV-20261029-1225636631-S300806,51.94,51.940000,pass,ok,SIGN_CONVENTION,blind-subagent-v2,扣非降51.94% written as positive magnitude; evidence -51.94 in excerpt
+RT-PR-EV-20261029-1225636631-S300806,1.62,1.620000,pass,ok,TRACE_PCT,blind-subagent-v2,单季净利率1.62%; deterministic net_margin_pct
+RT-PR-EV-20261029-1225636631-S300806,26.71,26.710000,pass,ok,SIGN_CONVENTION,blind-subagent-v2,经营现金流同比降26.71% positive magnitude; evidence -26.71 in excerpt
+RT-PR-EV-20261029-1225636631-S300806,9.86,9.860000,pass,ok,SIGN_CONVENTION,blind-subagent-v2,累计扣非降9.86% positive magnitude; evidence -9.86 in excerpt
+RT-PR-EV-20261029-1225636631-S603681,19.31,19.310000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,本报告期营收19.31亿; in excerpt and deterministic revenue
+RT-PR-EV-20261029-1225636631-S603681,10.29,10.290000,pass,ok,TRACE_PCT,blind-subagent-v2,营收同比增10.29%; in excerpt
+RT-PR-EV-20261029-1225636631-S603681,3129,0.312900,pass,ok,ROUNDED,blind-subagent-v2,归母净利3129万元=0.3129亿 rounded from 3129.34万元(0.312934亿)
+RT-PR-EV-20261029-1225636631-S603681,61.27,61.270000,pass,ok,SIGN_CONVENTION,blind-subagent-v2,归母净利同比降61.27% positive magnitude; evidence -61.27
+RT-PR-EV-20261029-1225636631-S603681,1.62,1.620000,pass,ok,TRACE_PCT,blind-subagent-v2,净利率约1.62%; deterministic net_margin_pct
+RT-PR-EV-20261029-1225636631-S603681,670,0.067000,pass,ok,ROUNDED,blind-subagent-v2,Q3扣非净利670万元=0.067亿 rounded from 669.78万元(0.066978亿)
+RT-PR-EV-20261029-1225636631-S603681,2460,0.246000,flag,unsupported,DERIVABLE_DIFF,blind-subagent-v2,非经常性损益约2460万元=0.246亿 equals 3129.34-669.78≈2459.56万元; author-computed difference not in frozen evidence
+RT-PR-EV-20261029-1225636631-S603681,26.71,26.710000,pass,ok,SIGN_CONVENTION,blind-subagent-v2,经营现金流同比降26.71% positive magnitude; evidence -26.71
+RT-PR-EV-20261029-1225636631-S603681,9.86,9.860000,pass,ok,SIGN_CONVENTION,blind-subagent-v2,累计扣非降9.86% positive magnitude; evidence -9.86
+RT-PR-EV-20261029-1225636631-S603681,10.69,10.690000,pass,ok,TRACE_PCT,blind-subagent-v2,累计归母同比增10.69%; in excerpt
+RT-PR-EV-20261029-1225636931-S001378,24.83,24.830000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,前三季营收24.83亿; in excerpt and deterministic revenue
+RT-PR-EV-20261029-1225636931-S001378,6693.78,0.669378,pass,ok,TRACE_AMOUNT,blind-subagent-v2,归母净利6693.78万元=0.669378亿; in excerpt and deterministic net_profit
+RT-PR-EV-20261029-1225636931-S001378,+10.90,10.900000,pass,ok,TRACE_PCT,blind-subagent-v2,营收同比+10.90%; in excerpt
+RT-PR-EV-20261029-1225636931-S001378,+47.86,47.860000,pass,ok,TRACE_PCT,blind-subagent-v2,归母净利同比+47.86%; in excerpt and pct_change_event
+RT-PR-EV-20261029-1225636931-S001378,+98.64,98.640000,pass,ok,TRACE_PCT,blind-subagent-v2,扣非同比+98.64%; in excerpt
+RT-PR-EV-20261029-1225636931-S001378,-7483.90,-0.748390,pass,ok,TRACE_AMOUNT,blind-subagent-v2,经营现金流-7483.90万元=-0.74839亿; in excerpt and deterministic ocf
+RT-PR-EV-20261029-1225636931-S001378,-127.02,-127.020000,pass,ok,TRACE_PCT,blind-subagent-v2,经营现金流同比-127.02%; in excerpt
+RT-PR-EV-20261029-1225636931-S001378,2.7,2.700000,pass,ok,TRACE_PCT,blind-subagent-v2,净利率约2.7%; deterministic net_margin_pct
+RT-PR-EV-20261029-1225636931-S001378,1652,0.165200,flag,unsupported,DERIVABLE_DIFF,blind-subagent-v2,非经常性损益约1652万元=0.1652亿 equals 6693.78-5042.06≈1651.72万元; author-computed difference not in evidence
+RT-PR-EV-20261029-1225636931-S001378,+200.71,200.710000,pass,ok,TRACE_PCT,blind-subagent-v2,在建工程+200.71%; in excerpt
+RT-PR-EV-20261029-1225636931-S002585,10.9,10.900000,pass,ok,TRACE_PCT,blind-subagent-v2,营收增10.9%; in excerpt
+RT-PR-EV-20261029-1225636931-S002585,47.86,47.860000,pass,ok,TRACE_PCT,blind-subagent-v2,归母净利增47.86%; in excerpt
+RT-PR-EV-20261029-1225636931-S002585,98.64,98.640000,pass,ok,TRACE_PCT,blind-subagent-v2,扣非增98.64%; in excerpt
+RT-PR-EV-20261029-1225636931-S002585,5.57,5.570000,pass,ok,LEVEL_VS_DECLINE,blind-subagent-v2,增速降至5.57% is a positive level; 5.57 in excerpt (Q3营收同比增5.57%)
+RT-PR-EV-20261029-1225636931-S002585,4.41,4.410000,pass,ok,LEVEL_VS_DECLINE,blind-subagent-v2,增速降至4.41% is a positive level; 4.41 in excerpt (Q3归母同比增4.41%)
+RT-PR-EV-20261029-1225636931-S002585,-7483.90,-0.748390,pass,ok,TRACE_AMOUNT,blind-subagent-v2,经营现金流净额-7483.90万元=-0.74839亿; in excerpt
+RT-PR-EV-20261029-1225636931-S002585,127.02,127.020000,pass,ok,SIGN_CONVENTION,blind-subagent-v2,同比降127.02% written as positive magnitude; evidence -127.02 in excerpt
+RT-PR-EV-20261029-1225636931-S002585,200.71,200.710000,pass,ok,TRACE_PCT,blind-subagent-v2,在建工程增200.71%; in excerpt
+RT-PR-EV-20261029-1225636931-S002859,24.83,24.830000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,前三季营收24.83亿; in excerpt
+RT-PR-EV-20261029-1225636931-S002859,10.90,10.900000,pass,ok,TRACE_PCT,blind-subagent-v2,营收增10.90%; in excerpt
+RT-PR-EV-20261029-1225636931-S002859,47.86,47.860000,pass,ok,TRACE_PCT,blind-subagent-v2,归母净利增47.86%; in excerpt
+RT-PR-EV-20261029-1225636931-S002859,98.64,98.640000,pass,ok,TRACE_PCT,blind-subagent-v2,扣非增98.64%; in excerpt
+RT-PR-EV-20261029-1225636931-S002859,5.57,5.570000,pass,ok,LEVEL_VS_DECLINE,blind-subagent-v2,增速降至5.57% is a positive level; 5.57 in excerpt
+RT-PR-EV-20261029-1225636931-S002859,4.41,4.410000,pass,ok,LEVEL_VS_DECLINE,blind-subagent-v2,增速降至4.41% is a positive level; 4.41 in excerpt
+RT-PR-EV-20261029-1225636931-S002859,-7483.90,-0.748390,pass,ok,TRACE_AMOUNT,blind-subagent-v2,经营现金流-7483.90万元=-0.74839亿; in excerpt
+RT-PR-EV-20261029-1225636931-S002859,127.02,127.020000,pass,ok,SIGN_CONVENTION,blind-subagent-v2,同比降127.02% written as positive magnitude; evidence -127.02
+RT-PR-EV-20261029-1225636931-S002859,2.7,2.700000,pass,ok,TRACE_PCT,blind-subagent-v2,净利率仅2.7%; deterministic net_margin_pct
+RT-PR-EV-20261029-1225636931-S002859,+200.71,200.710000,pass,ok,TRACE_PCT,blind-subagent-v2,在建工程+200.71%; in excerpt
+RT-PR-EV-20261029-1225636931-S300566,+10.9,10.900000,pass,ok,TRACE_PCT,blind-subagent-v2,前三季营收+10.9%; in excerpt
+RT-PR-EV-20261029-1225636931-S300566,+47.9,47.900000,pass,ok,ROUNDED,blind-subagent-v2,归母净利+47.9% rounded from +47.86% (within 1%)
+RT-PR-EV-20261029-1225636931-S300566,+98.6,98.600000,pass,ok,ROUNDED,blind-subagent-v2,扣非+98.6% rounded from +98.64% (within 1%)
+RT-PR-EV-20261029-1225636931-S300566,5.6,5.600000,pass,ok,ROUNDED,blind-subagent-v2,Level 增速放缓至5.6% is positive; rounded from 5.57% in excerpt
+RT-PR-EV-20261029-1225636931-S300566,4.4,4.400000,pass,ok,ROUNDED,blind-subagent-v2,Level 4.4% is positive; rounded from 4.41% in excerpt
+RT-PR-EV-20261029-1225636931-S300566,-0.75,-0.750000,pass,ok,ROUNDED,blind-subagent-v2,经营现金流-0.75亿 rounded from -0.74839亿 (within 1%)
+RT-PR-EV-20261029-1225636931-S300566,-127,-127.000000,pass,ok,ROUNDED,blind-subagent-v2,同比-127% rounded from -127.02% (within 1%)
+RT-PR-EV-20261029-1225636931-S300566,+200.71,200.710000,pass,ok,TRACE_PCT,blind-subagent-v2,在建工程+200.71%; in excerpt
+RT-PR-EV-20261029-1225636931-S300566,2.7,2.700000,pass,ok,TRACE_PCT,blind-subagent-v2,净利率仅2.7%; deterministic net_margin_pct
+RT-PR-EV-20261029-1225636931-S300566,1650,0.165000,flag,unsupported,DERIVABLE_DIFF,blind-subagent-v2,非经常损益约1650万元=0.165亿 equals 6693.78-5042.06≈1651.72万元; author-computed difference not in evidence
+RT-PR-EV-20261029-1225636931-S300806,+10.90,10.900000,pass,ok,TRACE_PCT,blind-subagent-v2,前三季营收+10.90%; in excerpt
+RT-PR-EV-20261029-1225636931-S300806,+47.86,47.860000,pass,ok,TRACE_PCT,blind-subagent-v2,归母净利+47.86%; in excerpt
+RT-PR-EV-20261029-1225636931-S300806,+98.64,98.640000,pass,ok,TRACE_PCT,blind-subagent-v2,扣非+98.64%; in excerpt
+RT-PR-EV-20261029-1225636931-S300806,+200.71,200.710000,pass,ok,TRACE_PCT,blind-subagent-v2,在建工程+200.71%; in excerpt
+RT-PR-EV-20261029-1225636931-S300806,-7483.90,-0.748390,pass,ok,TRACE_AMOUNT,blind-subagent-v2,经营现金流-7483.90万元=-0.74839亿; in excerpt
+RT-PR-EV-20261029-1225636931-S300806,-127.02,-127.020000,pass,ok,TRACE_PCT,blind-subagent-v2,经营现金流同比-127.02%; in excerpt
+RT-PR-EV-20261029-1225636931-S300806,2.7,2.700000,pass,ok,TRACE_PCT,blind-subagent-v2,净利率约2.7%; deterministic net_margin_pct
+RT-PR-EV-20261029-1225636931-S300806,1652,0.165200,flag,unsupported,DERIVABLE_DIFF,blind-subagent-v2,扣非低于归母约1652万元=0.1652亿 equals 6693.78-5042.06≈1651.72万元; author-computed difference not in evidence
+RT-PR-EV-20261029-1225636931-S603681,24.83,24.830000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,前三季营收24.83亿; in excerpt
+RT-PR-EV-20261029-1225636931-S603681,+10.9,10.900000,pass,ok,TRACE_PCT,blind-subagent-v2,营收+10.9%; in excerpt
+RT-PR-EV-20261029-1225636931-S603681,6693.78,0.669378,pass,ok,TRACE_AMOUNT,blind-subagent-v2,归母6693.78万元=0.669378亿; in excerpt
+RT-PR-EV-20261029-1225636931-S603681,+47.86,47.860000,pass,ok,TRACE_PCT,blind-subagent-v2,归母+47.86%; in excerpt
+RT-PR-EV-20261029-1225636931-S603681,+98.64,98.640000,pass,ok,TRACE_PCT,blind-subagent-v2,扣非+98.64%; in excerpt
+RT-PR-EV-20261029-1225636931-S603681,+4.41,4.410000,pass,ok,TRACE_PCT,blind-subagent-v2,Q3归母+4.41%; in excerpt
+RT-PR-EV-20261029-1225636931-S603681,2.7,2.700000,pass,ok,TRACE_PCT,blind-subagent-v2,净利率约2.7%; deterministic net_margin_pct
+RT-PR-EV-20261029-1225636931-S603681,-7483.90,-0.748390,pass,ok,TRACE_AMOUNT,blind-subagent-v2,经营现金流-7483.90万元=-0.74839亿; in excerpt
+RT-PR-EV-20261029-1225636931-S603681,-127.02,-127.020000,pass,ok,TRACE_PCT,blind-subagent-v2,经营现金流同比-127.02%; in excerpt
+RT-PR-EV-20261029-1225636931-S603681,+200.71,200.710000,pass,ok,TRACE_PCT,blind-subagent-v2,在建工程+200.71%; in excerpt
+RT-PR-EV-20261029-1225645718-S002475,190.90,190.900000,pass,ok,TRACE_AMOUNT,blind-subagent-v2,归母净利预告区间下限190.90亿; positive range endpoint in excerpt
+RT-PR-EV-20261029-1225645718-S002475,199.20,199.200000,pass,ok,RANGE_NOTATION,blind-subagent-v2,归母净利预告区间上限199.20亿; positive endpoint after ～ separator in excerpt (not -199.2)
+RT-PR-EV-20261029-1225645718-S002475,15,15.000000,pass,ok,TRACE_PCT,blind-subagent-v2,同比增速区间下限15.00%; positive range endpoint in excerpt
+RT-PR-EV-20261029-1225645718-S002475,20,20.000000,pass,ok,RANGE_NOTATION,blind-subagent-v2,同比增速区间上限20.00%; positive endpoint after - separator (not -20.0)
+RT-PR-EV-20261029-1225645718-S002475,9.44,9.440000,pass,ok,TRACE_PCT,blind-subagent-v2,扣非同比增速下限9.44%; in excerpt
+RT-PR-EV-20261029-1225645718-S002475,16.71,16.710000,pass,ok,RANGE_NOTATION,blind-subagent-v2,扣非同比增速上限16.71%; positive endpoint after - separator (not -16.71)
+RT-PR-EV-20261029-1225645718-S002475,25,25.000000,flag,unsupported,DERIVABLE_DIFF,blind-subagent-v2,两者差额约25-44亿元 lower endpoint 25 equals author computation from 归母/扣非 endpoints (190.90-165.37≈25.5); not in evidence
+RT-PR-EV-20261029-1225645718-S002475,44,44.000000,flag,unsupported,DERIVABLE_DIFF,blind-subagent-v2,两者差额约25-44亿元 upper endpoint 44 equals author computation (199.20-155.07≈44.1); not in evidence
