@@ -27,25 +27,19 @@ four range values), all already documented in `upstream-full-agreement.md`.
 | | Independent ok | Independent mismatch |
 |---|---:|---:|
 | Checker ok | 133 | 0 |
-| Checker mismatch | 2 | 0 |
+| Checker mismatch | 0 | 0 |
 
 Checker `unsupported` 6 and independent `unsupported` 6 agree on the six
-computed differences. Agreement 139/141.
+computed differences. Agreement 141/141.
 
-The two disagreements are both checker defects in base-account attribution from
-prose, not genuine account mismatches:
-
-- `RT-PR-EV-20261028-1225631484-S300806`, claim `82.47`: the brief writes
-  "扣非亏损收窄82.47%" and the evidence writes "扣非净利润-4570.80万元，亏损
-  同比收窄82.47%". Same account; the checker labels the evidence fact with the
-  growth word instead of 扣非净利润.
-- `RT-PR-EV-20261029-1225636931-S001378`, claim `+10.90`: the brief compresses
-  two accounts and two rates into one clause — "营收24.83亿元、归母净利6693.78
-  万元，同比+10.90%、+47.86%". The checker attributes +10.90 to 归母净利润;
-  the evidence attributes it to 营业收入. The adjudicator's pairing is correct.
-
-Both are advisory only; the value verdict is unaffected. Fix before quoting any
-binding-recall figure.
+The first run had two checker false mismatches in base-account attribution:
+`82.47` on S300806, where the evidence fact was labelled with the growth word
+instead of 扣非净利润, and `+10.90` on S001378, where a compressed "two
+accounts, two rates" clause paired the first rate to the wrong account. Both
+were fixed 2026-11-24 in `binding.rs` (ordinal pairing within a sentence, and
+identity comparison through a growth fact's base account). Regressions
+`narrowing_rate_binds_to_its_account_on_both_sides` and
+`paired_rates_bind_to_accounts_in_order` were red then green.
 
 ## What this supports
 

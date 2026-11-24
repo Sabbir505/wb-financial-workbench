@@ -634,6 +634,42 @@ mod tests {
         assert_eq!(g.violation_tokens(), Vec::<String>::new(), "{:?}", g.violations);
     }
 
+    /// Real upstream case (双星新材 S300806): "扣非亏损收窄82.47%" and the
+    /// evidence "扣非净利润-4570.80万元，亏损同比收窄82.47%" name the same
+    /// account. The growth word must not hide the base account.
+    #[test]
+    fn narrowing_rate_binds_to_its_account_on_both_sides() {
+        let evidence = "扣非净利润-4570.80万元，亏损同比收窄82.47%；";
+        let facts = binding::facts_from_text(
+            evidence,
+            Period::unknown(),
+            binding::FactSource::Excerpt,
+            "summary",
+        );
+        let claim = "扣非亏损收窄82.47%";
+        let g = check_with_facts(claim, &facts, &GuardrailConfig::default());
+        assert_eq!(g.violation_tokens(), Vec::<String>::new(), "{:?}", g.violations);
+        assert_eq!(g.binding_mismatch_count(), 0, "{:?}", g.bindings);
+    }
+
+    /// Real upstream case (斯迪克 S001378): a clause lists two accounts then
+    /// two growth rates. The first rate belongs to revenue, the second to net
+    /// profit, matching the order in the evidence summary.
+    #[test]
+    fn paired_rates_bind_to_accounts_in_order() {
+        let evidence = "前三季度营业收入24.83亿元，同比增长10.90%；归母净利润6693.78万元，同比增长47.86%；扣非净利润5042.06万元，同比增长98.64%。";
+        let facts = binding::facts_from_text(
+            evidence,
+            Period::unknown(),
+            binding::FactSource::Excerpt,
+            "summary",
+        );
+        let claim = "前三季营收24.83亿元、归母净利6693.78万元，同比+10.90%、+47.86%；扣非+98.64%。";
+        let g = check_with_facts(claim, &facts, &GuardrailConfig::default());
+        assert_eq!(g.violation_tokens(), Vec::<String>::new(), "{:?}", g.violations);
+        assert_eq!(g.binding_mismatch_count(), 0, "{:?}", g.bindings);
+    }
+
     /// A binding mismatch is advisory: it must not change the value verdict.
     #[test]
     fn binding_mismatch_does_not_change_ok() {

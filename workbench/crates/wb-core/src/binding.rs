@@ -875,29 +875,41 @@ fn is_growth_alias(id: &str) -> bool {
     id == "yoy_first" || id == "pct_change_event"
 }
 
-/// Rightmost non-growth account alias in a byte range.
-fn account_in_range(text: &str, from: usize, to: usize) -> Option<String> {
-    let window = text.get(from..to)?;
-    let mut best: Option<(usize, String)> = None;
+/// The account a metric identity ultimately denotes. A growth id with a base
+/// account denotes that account; a plain account id denotes itself.
+fn identity_metric<'a>(id: &'a Option<String>, base: &'a Option<String>) -> Option<&'a str> {
+    match id {
+        Some(i) if is_growth_alias(i) => base.as_deref().or(Some(i.as_str())),
+        Some(i) => Some(i.as_str()),
+        None => None,
+    }
+}
+
+/// Non-growth account aliases in a byte range, in reading order, deduplicated.
+fn accounts_in_range(text: &str, from: usize, to: usize) -> Vec<String> {
+    let Some(window) = text.get(from..to) else {
+        return Vec::new();
+    };
+    let mut found: Vec<(usize, String)> = Vec::new();
     let mut i = 0usize;
     while i < window.len() {
         if !window.is_char_boundary(i) {
             i += 1;
             continue;
         }
-        let mut found = None;
+        let mut alias_here = None;
         for alias in aliases_by_length() {
             if window[i..].starts_with(alias.text) {
-                found = Some(*alias);
+                alias_here = Some(*alias);
                 break;
             }
         }
-        if let Some(alias) = found {
+        if let Some(alias) = alias_here {
             let end = i + alias.text.len();
             if !is_growth_alias(alias.id)
-                && best.as_ref().map_or(true, |(pos, _)| i >= *pos)
+                && !found.iter().any(|(_, id)| id == alias.id)
             {
-                best = Some((i, alias.id.to_string()));
+                found.push((i, alias.id.to_string()));
             }
             i = end;
         } else {
@@ -908,7 +920,13 @@ fn account_in_range(text: &str, from: usize, to: usize) -> Option<String> {
                 .unwrap_or(1);
         }
     }
-    best.map(|(_, id)| id)
+    found.sort_by_key(|(pos, _)| *pos);
+    found.into_iter().map(|(_, id)| id).collect()
+}
+
+/// Rightmost non-growth account alias in a byte range.
+fn account_in_range(text: &str, from: usize, to: usize) -> Option<String> {
+    accounts_in_range(text, from, to).into_iter().last()
 }
 
 /// The account a growth rate describes can sit in the preceding clause:
@@ -917,15 +935,27 @@ fn account_in_range(text: &str, from: usize, to: usize) -> Option<String> {
 /// evidence fact keeps only the growth word as its label and correct claims
 /// look like account mismatches (11 cases on the 7 upstream briefs,
 /// 2026-11-23).
+fn sentence_start(text: &str, upto: usize) -> usize {
+    text.get(..upto)
+        .map(|prefix| {
+            prefix
+                .char_indices()
+                .rev()
+                .find(|(_, c)| matches!(c, '。' | '；' | ';' | '\n' | '！' | '？'))
+                .map(|(i, c)| i + c.len_utf8())
+                .unwrap_or(0)
+        })
+        .unwrap_or(0)
+}
+
 fn account_before(text: &str, upto: usize) -> Option<String> {
-    let start = text
-        .get(..upto)?
-        .char_indices()
-        .rev()
-        .find(|(_, c)| matches!(c, '。' | '；' | ';' | '\n' | '！' | '？'))
-        .map(|(i, c)| i + c.len_utf8())
-        .unwrap_or(0);
+    let start = sentence_start(text, upto);
     account_in_range(text, start, upto)
+}
+
+fn accounts_before(text: &str, upto: usize) -> Vec<String> {
+    let start = sentence_start(text, upto);
+    accounts_in_range(text, start, upto)
 }
 
 pub(crate) fn cue_for(text: &str, raw: &RawNumber, default_period: Period) -> ClaimCue {
@@ -955,11 +985,35 @@ pub(crate) fn cue_for(text: &str, raw: &RawNumber, default_period: Period) -> Cl
         // The base metric is the account the growth describes. When the nearest
         // alias is the growth word itself, the account sits in the preceding
         // clause and is recovered there.
+        // Which growth rate in this clause is this? When a clause compresses
+        // "营收、归母净利，同比+A%、+B%", the first rate belongs to the first
+        // account and the second to the second (斯迪克 S001378, 2026-11-24).
+        let pct_index = text
+            .get(sentence_start(text, raw.start)..raw.start)
+            .map(|prefix| scan_numbers(prefix).iter().filter(|n| n.is_pct).count())
+            .unwrap_or(0);
         let base = match nearest {
-            Some(a) if is_growth_alias(a.id) => account_in_range(text, clause_start, raw.start)
-                .or_else(|| account_before(text, clause_start)),
-            Some(a) => Some(a.id.to_string()),
-            None => None,
+            Some(a) if !is_growth_alias(a.id) => Some(a.id.to_string()),
+            _ => {
+                let same_clause = accounts_in_range(text, clause_start, raw.start);
+                if !same_clause.is_empty() {
+                    // An account named in this clause wins even when several
+                    // rates were listed earlier in the sentence.
+                    Some(
+                        same_clause
+                            .get(pct_index)
+                            .cloned()
+                            .unwrap_or_else(|| same_clause.last().unwrap().clone()),
+                    )
+                } else {
+                    let earlier = accounts_before(text, clause_start);
+                    if pct_index < earlier.len() {
+                        Some(earlier[pct_index].clone())
+                    } else {
+                        earlier.last().cloned()
+                    }
+                }
+            }
         };
         (Some(id.to_string()), base)
     } else {
@@ -1189,11 +1243,31 @@ pub fn resolve(
         let mut identity_comparable = 0u8;
         let mut comparable = 0u8;
 
-        if let (Some(c), Some(f)) = (&cue.metric_id, &fact.metric_id) {
-            comparable += 1;
-            identity_comparable += 1;
-            if c != f {
-                mismatches.push(BindingDimension::Metric);
+        // A growth fact carries the growth id plus the account it describes.
+        // Compare the account on both sides so "扣非收窄82.47%" binds to a
+        // fact labelled "同比增长" with base 扣非净利润 instead of reporting a
+        // false account mismatch (双星新材 S300806, 2026-11-24).
+        let both_growth = cue
+            .metric_id
+            .as_deref()
+            .map(is_growth_alias)
+            .unwrap_or(false)
+            && fact
+                .metric_id
+                .as_deref()
+                .map(is_growth_alias)
+                .unwrap_or(false);
+        // Two growth ids differ only in their base account; that is the
+        // BaseMetric dimension below, not a Metric mismatch.
+        if !both_growth {
+            let cue_metric = identity_metric(&cue.metric_id, &cue.base_metric_id);
+            let fact_metric = identity_metric(&fact.metric_id, &fact.base_metric_id);
+            if let (Some(c), Some(f)) = (cue_metric, fact_metric) {
+                comparable += 1;
+                identity_comparable += 1;
+                if c != f {
+                    mismatches.push(BindingDimension::Metric);
+                }
             }
         }
         if let (Some(c), Some(f)) = (&cue.base_metric_id, &fact.base_metric_id) {
