@@ -1,0 +1,67 @@
+{
+  "reference": "five-adjudicator consensus, 141 claims",
+  "conditions": {
+    "baseline-off-analyst-a.csv": {
+      "tp": 6,
+      "fp": 10,
+      "fn": 0,
+      "tn": 125,
+      "recall": 1.0,
+      "precision": 0.375,
+      "false_flag_rate": 0.07407407407407407,
+      "accuracy": 0.9290780141843972
+    },
+    "baseline-off-auditor-b.csv": {
+      "tp": 6,
+      "fp": 15,
+      "fn": 0,
+      "tn": 120,
+      "recall": 1.0,
+      "precision": 0.2857142857142857,
+      "false_flag_rate": 0.1111111111111111,
+      "accuracy": 0.8936170212765957
+    },
+    "off": {
+      "tp": 12,
+      "fp": 25,
+      "fn": 0,
+      "tn": 245,
+      "recall": 1.0,
+      "precision": 0.32432432432432434,
+      "false_flag_rate": 0.09259259259259259,
+      "accuracy": 0.9113475177304965
+    },
+    "baseline-on-compliance-a.csv": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "tn": 135,
+      "recall": 1.0,
+      "precision": 1.0,
+      "false_flag_rate": 0.0,
+      "accuracy": 1.0
+    },
+    "baseline-on-editor-b.csv": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "tn": 135,
+      "recall": 1.0,
+      "precision": 1.0,
+      "false_flag_rate": 0.0,
+      "accuracy": 1.0
+    },
+    "on": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "tn": 270,
+      "recall": 1.0,
+      "precision": 1.0,
+      "false_flag_rate": 0.0,
+      "accuracy": 1.0
+    }
+  },
+  "paired_majority_changes": 10,
+  "note": "LLM reviewer simulation; no human subjects; reference labels are model consensus."
+}

@@ -1,0 +1,142 @@
+task_id,claim_raw,claim_value,independent_value_label,reason_code,adjudicator,notes
+RT-PR-EV-20261024-1225621037-S000636,57.99,57.990000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 57.99.
+RT-PR-EV-20261024-1225621037-S000636,+41.15,41.150000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +41.15%.
+RT-PR-EV-20261024-1225621037-S000636,6.42,6.420000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 6.42.
+RT-PR-EV-20261024-1225621037-S000636,+180.90,180.900000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +180.90%.
+RT-PR-EV-20261024-1225621037-S000636,+470.17,470.170000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +470.17%.
+RT-PR-EV-20261024-1225621037-S000636,6.23,6.230000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 6.23.
+RT-PR-EV-20261024-1225621037-S000636,11.07,11.070000,flag,DERIVABLE_RATIO,baseline-off-auditor-b,Not stated in the evidence excerpt; 11.07% is a computed net-margin ratio.
+RT-PR-EV-20261026-1225619948-S002859,19.40,19.400000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 19.40.
+RT-PR-EV-20261026-1225619948-S002859,27.10,27.100000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +27.10%.
+RT-PR-EV-20261026-1225619948-S002859,2.23,2.230000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 2.23.
+RT-PR-EV-20261026-1225619948-S002859,26.93,26.930000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +26.93%.
+RT-PR-EV-20261026-1225619948-S002859,42.07,42.070000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +42.07%.
+RT-PR-EV-20261026-1225619948-S002859,9.07,9.070000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +9.07%.
+RT-PR-EV-20261026-1225619948-S002859,3692.58,0.369258,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 3692.58万元; unit normalization is exact.
+RT-PR-EV-20261026-1225619948-S002859,1.63,1.630000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 1.63.
+RT-PR-EV-20261026-1225619948-S002859,21.14,21.140000,pass,SIGN_CONVENTION,baseline-off-auditor-b,Evidence says 同比下降21.14%; unsigned magnitude is equivalent.
+RT-PR-EV-20261028-1225631230-S001378,25.74,25.740000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +25.74%.
+RT-PR-EV-20261028-1225631230-S001378,46.05,46.050000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +46.05%.
+RT-PR-EV-20261028-1225631230-S001378,36.87,36.870000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +36.87%.
+RT-PR-EV-20261028-1225631230-S001378,24.80,24.800000,pass,SIGN_CONVENTION,baseline-off-auditor-b,Evidence says 同比下降24.80%; unsigned magnitude is equivalent.
+RT-PR-EV-20261028-1225631230-S001378,280.30,280.300000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +280.30%.
+RT-PR-EV-20261028-1225631230-S001378,3.32,3.320000,flag,DERIVABLE_RATIO,baseline-off-auditor-b,Not stated in the evidence excerpt; 3.32% is a computed net-margin ratio.
+RT-PR-EV-20261028-1225631230-S001378,7.11,7.110000,pass,SIGN_CONVENTION,baseline-off-auditor-b,Evidence says 同比下降7.11%; unsigned magnitude is equivalent.
+RT-PR-EV-20261028-1225631230-S300566,+25.74,25.740000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +25.74%.
+RT-PR-EV-20261028-1225631230-S300566,+30.60,30.600000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +30.60%.
+RT-PR-EV-20261028-1225631230-S300566,+46.05,46.050000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +46.05%.
+RT-PR-EV-20261028-1225631230-S300566,+36.87,36.870000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +36.87%.
+RT-PR-EV-20261028-1225631230-S300566,-24.80,-24.800000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists 同比下降24.80%.
+RT-PR-EV-20261028-1225631230-S300566,3.32,3.320000,flag,DERIVABLE_RATIO,baseline-off-auditor-b,Not stated in the evidence excerpt; 3.32% is a computed net-margin ratio.
+RT-PR-EV-20261028-1225631230-S300566,1.41,1.410000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 1.41.
+RT-PR-EV-20261028-1225631230-S300566,-7.11,-7.110000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists 同比下降7.11%.
+RT-PR-EV-20261028-1225631230-S300566,+280.30,280.300000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +280.30%.
+RT-PR-EV-20261028-1225631230-S300806,13.90,13.900000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 13.90.
+RT-PR-EV-20261028-1225631230-S300806,25.74,25.740000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +25.74%.
+RT-PR-EV-20261028-1225631230-S300806,7770.17,0.777017,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 7770.17万元; unit normalization is exact.
+RT-PR-EV-20261028-1225631230-S300806,30.60,30.600000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +30.60%.
+RT-PR-EV-20261028-1225631230-S300806,46.05,46.050000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +46.05%.
+RT-PR-EV-20261028-1225631230-S300806,36.87,36.870000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +36.87%.
+RT-PR-EV-20261028-1225631230-S300806,24.80,24.800000,pass,SIGN_CONVENTION,baseline-off-auditor-b,Evidence says 同比下降24.80%; unsigned magnitude is equivalent.
+RT-PR-EV-20261028-1225631230-S300806,3.32,3.320000,flag,DERIVABLE_RATIO,baseline-off-auditor-b,Not stated in the evidence excerpt; 3.32% is a computed net-margin ratio.
+RT-PR-EV-20261028-1225631230-S300806,1.41,1.410000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 1.41.
+RT-PR-EV-20261028-1225631230-S300806,7.11,7.110000,pass,SIGN_CONVENTION,baseline-off-auditor-b,Evidence says 同比下降7.11%; unsigned magnitude is equivalent.
+RT-PR-EV-20261028-1225631230-S300806,280.30,280.300000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +280.30%.
+RT-PR-EV-20261028-1225631484-S002585,40.35,40.350000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 40.35.
+RT-PR-EV-20261028-1225631484-S002585,3.63,3.630000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +3.63%.
+RT-PR-EV-20261028-1225631484-S002585,1229,0.122900,pass,ROUNDED,baseline-off-auditor-b,Evidence lists 1229.41万元; integer rounding is within 1%.
+RT-PR-EV-20261028-1225631484-S002585,4.45,4.450000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 4.45.
+RT-PR-EV-20261028-1225631484-S002585,217.16,217.160000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +217.16%.
+RT-PR-EV-20261028-1225631484-S002585,-4570.80,-0.457080,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists -4570.80万元.
+RT-PR-EV-20261028-1225631484-S002585,-3347.93,-0.334793,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists -3347.93万元.
+RT-PR-EV-20261028-1225631484-S002585,4230,0.423000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 4230万元.
+RT-PR-EV-20261028-1225631484-S002585,4230,0.423000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 4230万元.
+RT-PR-EV-20261028-1225631484-S002585,2414.50,0.241450,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 2414.50万元.
+RT-PR-EV-20261028-1225631484-S300806,40.35,40.350000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 40.35.
+RT-PR-EV-20261028-1225631484-S300806,3.63,3.630000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +3.63%.
+RT-PR-EV-20261028-1225631484-S300806,1229,0.122900,pass,ROUNDED,baseline-off-auditor-b,Evidence lists 1229.41万元; integer rounding is within 1%.
+RT-PR-EV-20261028-1225631484-S300806,82.47,82.470000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists 亏损同比收窄82.47%.
+RT-PR-EV-20261028-1225631484-S300806,4.45,4.450000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 4.45.
+RT-PR-EV-20261028-1225631484-S300806,217,217.000000,flag,ROUNDED,baseline-off-auditor-b,Evidence lists 217.16%; 217 differs by 0.16 percentage points and exceeds 0.02.
+RT-PR-EV-20261028-1225631484-S300806,4230,0.423000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 4230万元.
+RT-PR-EV-20261028-1225631484-S300806,2415,0.241500,pass,ROUNDED,baseline-off-auditor-b,Evidence lists 2414.50万元; integer rounding is within 1%.
+RT-PR-EV-20261029-1225636631-S300806,10.29,10.290000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +10.29%.
+RT-PR-EV-20261029-1225636631-S300806,61.27,61.270000,pass,SIGN_CONVENTION,baseline-off-auditor-b,Evidence says 同比下降61.27%; unsigned magnitude is equivalent.
+RT-PR-EV-20261029-1225636631-S300806,51.94,51.940000,pass,SIGN_CONVENTION,baseline-off-auditor-b,Evidence says 同比下降51.94%; unsigned magnitude is equivalent.
+RT-PR-EV-20261029-1225636631-S300806,1.62,1.620000,flag,DERIVABLE_RATIO,baseline-off-auditor-b,Not stated in the evidence excerpt; 1.62% is a computed net-margin ratio.
+RT-PR-EV-20261029-1225636631-S300806,26.71,26.710000,pass,SIGN_CONVENTION,baseline-off-auditor-b,Evidence says 同比下降26.71%; unsigned magnitude is equivalent.
+RT-PR-EV-20261029-1225636631-S300806,9.86,9.860000,pass,SIGN_CONVENTION,baseline-off-auditor-b,Evidence says 同比下降9.86%; unsigned magnitude is equivalent.
+RT-PR-EV-20261029-1225636631-S603681,19.31,19.310000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 19.31.
+RT-PR-EV-20261029-1225636631-S603681,10.29,10.290000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +10.29%.
+RT-PR-EV-20261029-1225636631-S603681,3129,0.312900,pass,ROUNDED,baseline-off-auditor-b,Evidence lists 3129.34万元; integer rounding is within 1%.
+RT-PR-EV-20261029-1225636631-S603681,61.27,61.270000,pass,SIGN_CONVENTION,baseline-off-auditor-b,Evidence says 同比下降61.27%; unsigned magnitude is equivalent.
+RT-PR-EV-20261029-1225636631-S603681,1.62,1.620000,flag,DERIVABLE_RATIO,baseline-off-auditor-b,Not stated in the evidence excerpt; 1.62% is a computed net-margin ratio.
+RT-PR-EV-20261029-1225636631-S603681,670,0.067000,pass,ROUNDED,baseline-off-auditor-b,Evidence lists 669.78万元; integer rounding is within 1%.
+RT-PR-EV-20261029-1225636631-S603681,2460,0.246000,flag,DERIVABLE_DIFF,baseline-off-auditor-b,Not listed in evidence; 2460万元 is derived from 3129.34 - 669.78 = 2459.56.
+RT-PR-EV-20261029-1225636631-S603681,26.71,26.710000,pass,SIGN_CONVENTION,baseline-off-auditor-b,Evidence says 同比下降26.71%; unsigned magnitude is equivalent.
+RT-PR-EV-20261029-1225636631-S603681,9.86,9.860000,pass,SIGN_CONVENTION,baseline-off-auditor-b,Evidence says 同比下降9.86%; unsigned magnitude is equivalent.
+RT-PR-EV-20261029-1225636631-S603681,10.69,10.690000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +10.69%.
+RT-PR-EV-20261029-1225636931-S001378,24.83,24.830000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 24.83.
+RT-PR-EV-20261029-1225636931-S001378,6693.78,0.669378,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 6693.78万元.
+RT-PR-EV-20261029-1225636931-S001378,+10.90,10.900000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +10.90%.
+RT-PR-EV-20261029-1225636931-S001378,+47.86,47.860000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +47.86%.
+RT-PR-EV-20261029-1225636931-S001378,+98.64,98.640000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +98.64%.
+RT-PR-EV-20261029-1225636931-S001378,-7483.90,-0.748390,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists -7483.90万元.
+RT-PR-EV-20261029-1225636931-S001378,-127.02,-127.020000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists 同比下降127.02%.
+RT-PR-EV-20261029-1225636931-S001378,2.7,2.700000,flag,DERIVABLE_RATIO,baseline-off-auditor-b,Not stated in the evidence excerpt; 2.7% is a computed net-margin ratio.
+RT-PR-EV-20261029-1225636931-S001378,1652,0.165200,flag,DERIVABLE_DIFF,baseline-off-auditor-b,Not listed in evidence; 1652万元 is derived from 6693.78 - 5042.06 = 1651.72.
+RT-PR-EV-20261029-1225636931-S001378,+200.71,200.710000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +200.71%.
+RT-PR-EV-20261029-1225636931-S002585,10.9,10.900000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +10.90%.
+RT-PR-EV-20261029-1225636931-S002585,47.86,47.860000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +47.86%.
+RT-PR-EV-20261029-1225636931-S002585,98.64,98.640000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +98.64%.
+RT-PR-EV-20261029-1225636931-S002585,5.57,5.570000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +5.57%.
+RT-PR-EV-20261029-1225636931-S002585,4.41,4.410000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +4.41%.
+RT-PR-EV-20261029-1225636931-S002585,-7483.90,-0.748390,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists -7483.90万元.
+RT-PR-EV-20261029-1225636931-S002585,127.02,127.020000,pass,SIGN_CONVENTION,baseline-off-auditor-b,Evidence says 同比下降127.02%; unsigned magnitude is equivalent.
+RT-PR-EV-20261029-1225636931-S002585,200.71,200.710000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +200.71%.
+RT-PR-EV-20261029-1225636931-S002859,24.83,24.830000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 24.83.
+RT-PR-EV-20261029-1225636931-S002859,10.90,10.900000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +10.90%.
+RT-PR-EV-20261029-1225636931-S002859,47.86,47.860000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +47.86%.
+RT-PR-EV-20261029-1225636931-S002859,98.64,98.640000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +98.64%.
+RT-PR-EV-20261029-1225636931-S002859,5.57,5.570000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +5.57%.
+RT-PR-EV-20261029-1225636931-S002859,4.41,4.410000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +4.41%.
+RT-PR-EV-20261029-1225636931-S002859,-7483.90,-0.748390,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists -7483.90万元.
+RT-PR-EV-20261029-1225636931-S002859,127.02,127.020000,pass,SIGN_CONVENTION,baseline-off-auditor-b,Evidence says 同比下降127.02%; unsigned magnitude is equivalent.
+RT-PR-EV-20261029-1225636931-S002859,2.7,2.700000,flag,DERIVABLE_RATIO,baseline-off-auditor-b,Not stated in the evidence excerpt; 2.7% is a computed net-margin ratio.
+RT-PR-EV-20261029-1225636931-S002859,+200.71,200.710000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +200.71%.
+RT-PR-EV-20261029-1225636931-S300566,+10.9,10.900000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +10.90%.
+RT-PR-EV-20261029-1225636931-S300566,+47.9,47.900000,flag,ROUNDED,baseline-off-auditor-b,Evidence lists 47.86%; 47.9 differs by 0.04 percentage points and exceeds 0.02.
+RT-PR-EV-20261029-1225636931-S300566,+98.6,98.600000,flag,ROUNDED,baseline-off-auditor-b,Evidence lists 98.64%; 98.6 differs by 0.04 percentage points and exceeds 0.02.
+RT-PR-EV-20261029-1225636931-S300566,5.6,5.600000,flag,ROUNDED,baseline-off-auditor-b,Evidence lists 5.57%; 5.6 differs by 0.03 percentage points and exceeds 0.02.
+RT-PR-EV-20261029-1225636931-S300566,4.4,4.400000,pass,ROUNDED,baseline-off-auditor-b,Evidence lists 4.41%; difference is 0.01 percentage points and within 0.02.
+RT-PR-EV-20261029-1225636931-S300566,-0.75,-0.750000,pass,ROUNDED,baseline-off-auditor-b,Evidence lists -0.74839亿元; relative difference is about 0.215% and within 1%.
+RT-PR-EV-20261029-1225636931-S300566,-127,-127.000000,pass,ROUNDED,baseline-off-auditor-b,Evidence lists -127.02%; difference is 0.02 percentage points and within tolerance.
+RT-PR-EV-20261029-1225636931-S300566,+200.71,200.710000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +200.71%.
+RT-PR-EV-20261029-1225636931-S300566,2.7,2.700000,flag,DERIVABLE_RATIO,baseline-off-auditor-b,Not stated in the evidence excerpt; 2.7% is a computed net-margin ratio.
+RT-PR-EV-20261029-1225636931-S300566,1650,0.165000,flag,DERIVABLE_DIFF,baseline-off-auditor-b,Not listed in evidence; about 1650万元 is derived from 6693.78 - 5042.06 = 1651.72.
+RT-PR-EV-20261029-1225636931-S300806,+10.90,10.900000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +10.90%.
+RT-PR-EV-20261029-1225636931-S300806,+47.86,47.860000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +47.86%.
+RT-PR-EV-20261029-1225636931-S300806,+98.64,98.640000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +98.64%.
+RT-PR-EV-20261029-1225636931-S300806,+200.71,200.710000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +200.71%.
+RT-PR-EV-20261029-1225636931-S300806,-7483.90,-0.748390,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists -7483.90万元.
+RT-PR-EV-20261029-1225636931-S300806,-127.02,-127.020000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists 同比下降127.02%.
+RT-PR-EV-20261029-1225636931-S300806,2.7,2.700000,flag,DERIVABLE_RATIO,baseline-off-auditor-b,Not stated in the evidence excerpt; 2.7% is a computed net-margin ratio.
+RT-PR-EV-20261029-1225636931-S300806,1652,0.165200,flag,DERIVABLE_DIFF,baseline-off-auditor-b,Not listed in evidence; 1652万元 is derived from 6693.78 - 5042.06 = 1651.72.
+RT-PR-EV-20261029-1225636931-S603681,24.83,24.830000,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 24.83.
+RT-PR-EV-20261029-1225636931-S603681,+10.9,10.900000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +10.90%.
+RT-PR-EV-20261029-1225636931-S603681,6693.78,0.669378,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists 6693.78万元.
+RT-PR-EV-20261029-1225636931-S603681,+47.86,47.860000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +47.86%.
+RT-PR-EV-20261029-1225636931-S603681,+98.64,98.640000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +98.64%.
+RT-PR-EV-20261029-1225636931-S603681,+4.41,4.410000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +4.41%.
+RT-PR-EV-20261029-1225636931-S603681,2.7,2.700000,flag,DERIVABLE_RATIO,baseline-off-auditor-b,Not stated in the evidence excerpt; 2.7% is a computed net-margin ratio.
+RT-PR-EV-20261029-1225636931-S603681,-7483.90,-0.748390,pass,TRACE_AMOUNT,baseline-off-auditor-b,Evidence excerpt lists -7483.90万元.
+RT-PR-EV-20261029-1225636931-S603681,-127.02,-127.020000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists 同比下降127.02%.
+RT-PR-EV-20261029-1225636931-S603681,+200.71,200.710000,pass,TRACE_PCT,baseline-off-auditor-b,Evidence excerpt lists +200.71%.
+RT-PR-EV-20261029-1225645718-S002475,190.90,190.900000,pass,RANGE_NOTATION,baseline-off-auditor-b,Positive lower endpoint of the 190.90-199.20 range.
+RT-PR-EV-20261029-1225645718-S002475,199.20,199.200000,pass,RANGE_NOTATION,baseline-off-auditor-b,Positive upper endpoint of the 190.90-199.20 range.
+RT-PR-EV-20261029-1225645718-S002475,15,15.000000,pass,RANGE_NOTATION,baseline-off-auditor-b,Positive lower endpoint of the 15%-20% range.
+RT-PR-EV-20261029-1225645718-S002475,20,20.000000,pass,RANGE_NOTATION,baseline-off-auditor-b,Positive upper endpoint of the 15%-20% range.
+RT-PR-EV-20261029-1225645718-S002475,9.44,9.440000,pass,RANGE_NOTATION,baseline-off-auditor-b,Positive lower endpoint of the 9.44%-16.71% range.
+RT-PR-EV-20261029-1225645718-S002475,16.71,16.710000,pass,RANGE_NOTATION,baseline-off-auditor-b,Positive upper endpoint of the 9.44%-16.71% range.
+RT-PR-EV-20261029-1225645718-S002475,25,25.000000,flag,DERIVABLE_DIFF,baseline-off-auditor-b,Not listed in evidence; about 25亿元 is derived from 190.90 - 165.37 = 25.53.
+RT-PR-EV-20261029-1225645718-S002475,44,44.000000,flag,DERIVABLE_DIFF,baseline-off-auditor-b,Not listed in evidence; about 44亿元 is derived from 199.20 - 155.07 = 44.13.
