@@ -1,0 +1,44 @@
+{
+ "task_id": "RT-PR-EV-20261028-1225631343-S000977",
+ "announcement": {
+  "event_id": "EV-20261028-1225631343",
+  "title": "中科曙光2026年第三季度报告",
+  "event_date": "2026-10-28",
+  "amount_yi": 7.53,
+  "pct_change": 217.19,
+  "summary": "中科曙光发布2026年三季报：第三季度营收47.73亿元，同比增长60.68%；归母净利润7.53亿元，同比增长217.19%。前三季度营收122.38亿元，同比增长38.75%；归母净利润17.25亿元，同比增长78.51%。业绩增长主要因国内算力市场需求向好，高端计算机等IT设备销量增加，配套软件等高毛利产品销售同步提升。",
+  "source_url": "http://static.cninfo.com.cn/finalpage/2026-10-28/1225631343.PDF"
+ },
+ "company": {
+  "company_id": "S000977",
+  "name": "浪潮信息",
+  "ticker": "000977",
+  "sector": "服务器整机"
+ },
+ "related_predictions": [
+  {
+   "prediction_id": "PR-EV-20261028-1225631343-S000977",
+   "direction": "利好",
+   "rule_ids": "R4"
+  },
+  {
+   "prediction_id": "PR-EV-20261028-1225631343-S601138",
+   "direction": "利好",
+   "rule_ids": "R4"
+  },
+  {
+   "prediction_id": "PR-EV-20261028-1225631343-S603019",
+   "direction": "利好",
+   "rule_ids": "R1,R4"
+  }
+ ],
+ "evidence": [
+  {
+   "source_url": "http://static.cninfo.com.cn/finalpage/2026-10-28/1225631343.PDF",
+   "excerpt": "中科曙光发布2026年三季报：第三季度营收47.73亿元，同比增长60.68%；归母净利润7.53亿元，同比增长217.19%。前三季度营收122.38亿元，同比增长38.75%；归母净利润17.25亿元，同比增长78.51%。业绩增长主要因国内算力市场需求向好，高端计算机等IT设备销量增加，配套软件等高毛利产品销售同步提升。"
+  }
+ ],
+ "data_cutoff": "2026-11-23T13:39:12",
+ "source_version": "icg-store@2026-11-23T06:58:19",
+ "workflow_version": "wf-earnings-v1.0"
+}

@@ -1,0 +1,44 @@
+{
+ "task_id": "RT-PR-EV-20261016-1225607427-S000977",
+ "announcement": {
+  "event_id": "EV-20261016-1225607427",
+  "title": "中科曙光：中科曙光2026年度前三季度业绩快报",
+  "event_date": "2026-10-16",
+  "amount_yi": 122.38,
+  "pct_change": 38.75,
+  "summary": "# 中科曙光：中科曙光2026年度前三季度业绩快报\n\n2026-10-16，中科曙光（603019）发布《中科曙光：中科曙光2026年度前三季度业绩快报》。\n巨潮公告ID: 1225607427；附件: http://static.cninfo.com.cn/finalpage/2026-10-16/1225607427.PDF\n（环节：服务器整机）\n\n【PDF 正文摘录】\n一、2026年度前三季",
+  "source_url": "http://static.cninfo.com.cn/finalpage/2026-10-16/1225607427.PDF"
+ },
+ "company": {
+  "company_id": "S000977",
+  "name": "浪潮信息",
+  "ticker": "000977",
+  "sector": "服务器整机"
+ },
+ "related_predictions": [
+  {
+   "prediction_id": "PR-EV-20261016-1225607427-S000977",
+   "direction": "利好",
+   "rule_ids": "R4"
+  },
+  {
+   "prediction_id": "PR-EV-20261016-1225607427-S601138",
+   "direction": "利好",
+   "rule_ids": "R4"
+  },
+  {
+   "prediction_id": "PR-EV-20261016-1225607427-S603019",
+   "direction": "利好",
+   "rule_ids": "R1,R4"
+  }
+ ],
+ "evidence": [
+  {
+   "source_url": "http://static.cninfo.com.cn/finalpage/2026-10-16/1225607427.PDF",
+   "excerpt": "# 中科曙光：中科曙光2026年度前三季度业绩快报\n\n2026-10-16，中科曙光（603019）发布《中科曙光：中科曙光2026年度前三季度业绩快报》。\n巨潮公告ID: 1225607427；附件: http://static.cninfo.com.cn/finalpage/2026-10-16/1225607427.PDF\n（环节：服务器整机）\n\n【PDF 正文摘录】\n一、2026年度前三季"
+  }
+ ],
+ "data_cutoff": "2026-11-23T13:39:07",
+ "source_version": "icg-store@2026-11-23T06:58:19",
+ "workflow_version": "wf-earnings-v1.0"
+}

@@ -1,0 +1,62 @@
+{
+ "package": "Real-announcement research briefs (upstream workflow output)",
+ "generated_at": "2026-11-23T09:28:05",
+ "exported_at": "2026-11-23T10:43:23",
+ "source": "research.db artifacts + context_bundles (frozen inputs, verbatim export)",
+ "note": "briefs/ = authoritative Chinese originals; briefs_en/ = reading translations (numbers verbatim); evidence/ = frozen input packs",
+ "tasks": [
+  {
+   "task_id": "RT-PR-EV-20261029-1225636931-S300806",
+   "company": "斯迪克",
+   "status": "FAILED",
+   "guardrail_violations": [
+    "0.1652"
+   ],
+   "interpretation": "guardrail rejection routed to human review"
+  },
+  {
+   "task_id": "RT-PR-EV-20261024-1225621037-S000636",
+   "company": "风华高科",
+   "status": "WAITING_REVIEW",
+   "guardrail_violations": [],
+   "interpretation": "passed numeric check"
+  },
+  {
+   "task_id": "RT-PR-EV-20261026-1225619948-S002859",
+   "company": "洁美科技",
+   "status": "WAITING_REVIEW",
+   "guardrail_violations": [],
+   "interpretation": "passed numeric check"
+  },
+  {
+   "task_id": "RT-PR-EV-20261028-1225631484-S002585",
+   "company": "双星新材",
+   "status": "WAITING_REVIEW",
+   "guardrail_violations": [],
+   "interpretation": "passed numeric check"
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225636631-S603681",
+   "company": "永冠新材",
+   "status": "FAILED",
+   "guardrail_violations": [
+    "0.246"
+   ],
+   "interpretation": "guardrail rejection routed to human review"
+  },
+  {
+   "task_id": "RT-PR-EV-20261028-1225631230-S001378",
+   "company": "德冠新材",
+   "status": "WAITING_REVIEW",
+   "guardrail_violations": [],
+   "interpretation": "passed numeric check"
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225645369-S002475",
+   "company": "立讯精密",
+   "status": "WAITING_REVIEW",
+   "guardrail_violations": [],
+   "interpretation": "passed numeric check"
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "generated_at": "2026-11-23T09:28:05",
+ "source": "research.db artifacts + context_bundles（真实工作流冻结输入）",
+ "tasks": [
+  {
+   "task_id": "RT-PR-EV-20261029-1225636931-S300806",
+   "company": "斯迪克",
+   "status": "FAILED",
+   "violations": [
+    "0.1652"
+   ]
+  },
+  {
+   "task_id": "RT-PR-EV-20261024-1225621037-S000636",
+   "company": "风华高科",
+   "status": "WAITING_REVIEW",
+   "violations": []
+  },
+  {
+   "task_id": "RT-PR-EV-20261026-1225619948-S002859",
+   "company": "洁美科技",
+   "status": "WAITING_REVIEW",
+   "violations": []
+  },
+  {
+   "task_id": "RT-PR-EV-20261028-1225631484-S002585",
+   "company": "双星新材",
+   "status": "WAITING_REVIEW",
+   "violations": []
+  },
+  {
+   "task_id": "RT-PR-EV-20261029-1225636631-S603681",
+   "company": "永冠新材",
+   "status": "FAILED",
+   "violations": [
+    "0.246"
+   ]
+  },
+  {
+   "task_id": "RT-PR-EV-20261028-1225631230-S001378",
+   "company": "德冠新材",
+   "status": "WAITING_REVIEW",
+   "violations": []
+  },
+  {
+   "task_id": "RT-PR-EV-20261030-1225645369-S002475",
+   "company": "立讯精密",
+   "status": "WAITING_REVIEW",
+   "violations": []
+  }
+ ],
+ "superseded_by": "manifest_full.json",
+ "note": "This file covers the original 7-brief package; the full 66-brief manifest is manifest_full.json"
+}

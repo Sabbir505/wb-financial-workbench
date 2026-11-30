@@ -22,7 +22,7 @@ Selective risk q_hat = RNWA / value-pass: 0.0000
 Scored written briefs with brief subject != announcement company: 9/16
 Claims affected: 82/141
 Value-pass claims in entity-mismatched briefs: 80
-Across the full 66-brief package, 41 briefs have this association defect.
+The updated upstream manifest classifies 39 of 66 briefs as transmission arms.
 
 ## Interpretation
 
@@ -30,10 +30,13 @@ The paired table contains no RNWA cells. This is structural: `check_with_facts`
 returns Unsupported when no value match exists, so binding is not independent of
 value as it is in NumTrace. A zero RNWA here is not evidence that wrong-account
 errors are absent. The entity field shows that 9 of the 16 scored written
-briefs (80 value-pass claims) carry a company-association defect, while 41 of
-all 66 briefs do. Company identity is currently outside the binding contract,
-so those claims pass value and binding even though their brief subject names
-a different company from the frozen announcement.
+briefs (80 value-pass claims) have a research subject different from the
+announcement company. The supervisor confirms these are intended transmission
+arms: the numbers belong to the announcement company, and the old titles did
+not disclose the frame. The new manifest carries arm metadata (39/66
+transmission); a naive title parser counted 41 because of title edge cases.
+Company identity is a metadata-verification question, not a numeric acceptance
+criterion.
 
 No claim about reviewer behaviour follows from this table. No human labels,
 no guardrail-on/off baseline, and no Support verdict are present.

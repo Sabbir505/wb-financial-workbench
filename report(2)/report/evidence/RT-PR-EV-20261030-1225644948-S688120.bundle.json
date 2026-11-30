@@ -1,0 +1,69 @@
+{
+ "task_id": "RT-PR-EV-20261030-1225644948-S688120",
+ "announcement": {
+  "event_id": "EV-20261030-1225644948",
+  "title": "江波龙：2026年三季度报告",
+  "event_date": "2026-10-30",
+  "amount_yi": 37.45,
+  "pct_change": 436.6,
+  "summary": "江波龙发布2026年三季报：第三季度实现营业收入146.30亿元（同比+123.74%），归母净利润37.45亿元（同比+436.60%），扣非归母净利润41.62亿元（同比+832.09%，剔除股份支付影响为44.34亿元）；前三季度累计营收387.18亿元（同比+131.37%），归母净利润143.22亿元（同比+1909.68%）。报告期内全球存储市场供需偏紧，但DRAM和NAND Flash价格涨幅收窄，存储晶圆涨价对盈利的边际贡献趋缓；UFS4.1、mSSD、ePOP5x等高端新品在知名大客户实现规模化商用，Lexar、Zilia等国际品牌全球化业务保持高速增长。公司因发行股票融资致货币资金大幅增加，存货、长期借款同步增长。",
+  "source_url": "http://static.cninfo.com.cn/finalpage/2026-10-30/1225644948.PDF"
+ },
+ "company": {
+  "company_id": "S688120",
+  "name": "华海清科",
+  "ticker": "688120",
+  "sector": "半导体设备"
+ },
+ "related_predictions": [
+  {
+   "prediction_id": "PR-EV-20261030-1225644948-S002371",
+   "direction": "利空",
+   "rule_ids": "R6"
+  },
+  {
+   "prediction_id": "PR-EV-20261030-1225644948-S301308",
+   "direction": "利好",
+   "rule_ids": "R1,R4,R6"
+  },
+  {
+   "prediction_id": "PR-EV-20261030-1225644948-S603986",
+   "direction": "利好",
+   "rule_ids": "R4,R6"
+  },
+  {
+   "prediction_id": "PR-EV-20261030-1225644948-S688012",
+   "direction": "利空",
+   "rule_ids": "R6"
+  },
+  {
+   "prediction_id": "PR-EV-20261030-1225644948-S688120",
+   "direction": "利空",
+   "rule_ids": "R6"
+  },
+  {
+   "prediction_id": "PR-EV-20261030-1225644948-S688126",
+   "direction": "利空",
+   "rule_ids": "R6"
+  },
+  {
+   "prediction_id": "PR-EV-20261030-1225644948-S688347",
+   "direction": "利好",
+   "rule_ids": "R6"
+  },
+  {
+   "prediction_id": "PR-EV-20261030-1225644948-S688981",
+   "direction": "利好",
+   "rule_ids": "R6"
+  }
+ ],
+ "evidence": [
+  {
+   "source_url": "http://static.cninfo.com.cn/finalpage/2026-10-30/1225644948.PDF",
+   "excerpt": "江波龙发布2026年三季报：第三季度实现营业收入146.30亿元（同比+123.74%），归母净利润37.45亿元（同比+436.60%），扣非归母净利润41.62亿元（同比+832.09%，剔除股份支付影响为44.34亿元）；前三季度累计营收387.18亿元（同比+131.37%），归母净利润143.22亿元（同比+1909.68%）。报告期内全球存储市场供需偏紧，但DRAM和NAND Flash价格涨幅收窄，存储晶圆涨价对盈利的边际贡献趋缓；UFS4.1、mSSD、ePOP5x等高端新品在知名大客户实现规模化商用，Lexar、Zilia等国际品牌全球化业务保持高速增长。公司因发行股票融资致货币资金大幅增加，存货、长期借款同步增长。"
+  }
+ ],
+ "data_cutoff": "2026-11-23T13:39:22",
+ "source_version": "icg-store@2026-11-23T06:58:19",
+ "workflow_version": "wf-earnings-v1.0"
+}
