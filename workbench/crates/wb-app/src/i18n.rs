@@ -103,6 +103,18 @@ pub struct Strings {
     pub prov_from_metric: &'static str,
     pub prov_from_calc: &'static str,
     pub prov_from_excerpt: &'static str,
+    pub prov_company_unknown: &'static str,
+
+    /// Advisory entity-frame metadata for direct/transmission briefs.
+    pub meta_company_section: &'static str,
+    pub meta_company_hint: &'static str,
+    pub meta_direct_ok: &'static str,
+    pub meta_transmission_ok: &'static str,
+    pub meta_transmission_opaque: &'static str,
+    pub meta_conflict: &'static str,
+    pub meta_unknown: &'static str,
+    pub meta_subject: &'static str,
+    pub meta_number_owner: &'static str,
 
     /// Duplicate / restatement detection.
     pub dup_section: &'static str,
@@ -316,6 +328,17 @@ pub const ZH: Strings = Strings {
     prov_from_metric: "确定性指标",
     prov_from_calc: "计算值",
     prov_from_excerpt: "公告原文",
+    prov_company_unknown: "归属公司未知",
+
+    meta_company_section: "公司与传导关系（建议性）",
+    meta_company_hint: "区分研究标的与公告数字归属；不改变数字验收结果。",
+    meta_direct_ok: "直接标的 · 归属一致",
+    meta_transmission_ok: "传导关系已披露",
+    meta_transmission_opaque: "传导关系未披露",
+    meta_conflict: "公司元数据冲突",
+    meta_unknown: "公司元数据未知",
+    meta_subject: "研究标的",
+    meta_number_owner: "数字归属",
 
     dup_section: "重复 / 重述检测",
     dup_hint: "同一事件或同一组数字的其他简报；数字不一致时提示审核人。",
@@ -444,7 +467,8 @@ pub const ZH: Strings = Strings {
     server_stopped: "未运行",
     status_scanning: "扫描中…",
     analytics_title: "审核分析",
-    analytics_hint: "来自本地审核台账的质量指标与模型错误分类 — 每一次修改后通过都是一条带标签的模型错误。",
+    analytics_hint:
+        "来自本地审核台账的质量指标与模型错误分类 — 每一次修改后通过都是一条带标签的模型错误。",
     an_total: "总审核",
     an_first_pass: "一次通过率",
     an_revision_rate: "修改通过率",
@@ -524,6 +548,17 @@ pub const EN: Strings = Strings {
     prov_from_metric: "metric",
     prov_from_calc: "calculation",
     prov_from_excerpt: "announcement",
+    prov_company_unknown: "owner unknown",
+
+    meta_company_section: "Company & transmission frame (advisory)",
+    meta_company_hint: "Separates the research subject from the announcement's number owner; numeric acceptance is unchanged.",
+    meta_direct_ok: "Direct · owner matches",
+    meta_transmission_ok: "Transmission disclosed",
+    meta_transmission_opaque: "Transmission not disclosed",
+    meta_conflict: "Company metadata conflict",
+    meta_unknown: "Company metadata unknown",
+    meta_subject: "Research subject",
+    meta_number_owner: "Number owner",
 
     dup_section: "Duplicate / restatement check",
     dup_hint: "Other briefs on the same event or the same figures; flagged when the numbers disagree.",

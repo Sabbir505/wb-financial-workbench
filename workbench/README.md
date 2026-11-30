@@ -100,7 +100,7 @@ here is a real inconsistency, never a model opinion.
 ## Verify (tests + self-check)
 
 ```bash
-cargo test --offline -j 1         # 165 tests; serial build avoids Windows paging-file exhaustion
+cargo test --offline -j 1         # 176 tests; serial build avoids Windows paging-file exhaustion
 
 # UI self-check: opens the real window, renders 4s, exits 0
 cargo run -p wb-app -- --selfcheck
@@ -130,6 +130,11 @@ absolute). Model-computed *differences* are not evidence numbers:
 Violations render red-underlined in the brief detail with a tooltip; the review
 modal's diff (F6) shows original vs revised while the v1 draft stays untouched
 in the vault (`{task_id}.v1.md`) and the version bumps to v2.
+
+The advisory entity-frame check separates the research subject from the
+announcement company that owns the figures. Transmission briefs must disclose
+"传导自：Y"; the verdict never changes numeric acceptance. Each traced number
+also records its announcement-company owner.
 
 ## Known limitations
 

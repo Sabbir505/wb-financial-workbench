@@ -6,28 +6,32 @@ use crate::chat::{self, ChatState, EngineState, ServerState};
 use crate::i18n::{self, Lang};
 use crate::input::TextInput;
 use crate::theme::{sid, *};
-use gpui::{div, prelude::*, px, App, ClickEvent, Context, Entity, Hsla, MouseButton, MouseDownEvent, Window};
+use gpui::{
+    div, prelude::*, px, App, ClickEvent, Context, Entity, Hsla, MouseButton, MouseDownEvent,
+    Window,
+};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::Receiver;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use wb_core::audit::AuditLog;
-use wb_core::config::AppConfig;
 use wb_core::binding::{self, EvidenceFact};
+use wb_core::config::AppConfig;
+use wb_core::duplicate::{self, BriefIdentity};
 use wb_core::guardrail::{
-    build_evidence_numbers, check as guardrail_check, check_with_facts as guardrail_check_with_facts,
-    EvidenceInputs, Guardrail, GuardrailConfig,
+    build_evidence_numbers, check as guardrail_check,
+    check_with_facts as guardrail_check_with_facts, EvidenceInputs, Guardrail, GuardrailConfig,
 };
 use wb_core::model::{
     ContextBundle, Evidence, Methodology, ReviewRequest, TaskDetail, TaskSummary, Verdict,
 };
-use wb_core::duplicate::{self, BriefIdentity};
 use wb_core::presummary::{self, SectionId};
 use wb_core::provenance::{self, LabelledEvidence};
 use wb_core::research::{ApprovalPolicy, ResearchClient, ResearchError};
 use wb_core::state::quadrant_of;
 use wb_core::structural::{self, StructuralReport};
+use wb_core::transmission::{self, MetadataReport};
 use wb_core::vault::{Brief, Vault};
 use wb_core::webhook::{WebhookEvent, WebhookListener};
 
@@ -138,6 +142,8 @@ pub struct Workspace {
     pub evidence: Option<Evidence>,
     pub methodology: Option<Methodology>,
     pub guardrail: Option<Guardrail>,
+    /// Advisory direct/transmission entity-frame verdict; never numeric acceptance.
+    pub metadata_report: Option<MetadataReport>,
     /// Structural accounting checks over the CALC section (F4 layer 2).
     pub structural: Option<StructuralReport>,
     /// F4 layer 3: each number resolved to the source sentence that supports it.
@@ -204,10 +210,12 @@ impl Workspace {
 
         let ts0 = i18n::strings(lang);
         const GLYPH_SEARCH: &str = "\u{E721}";
-        let company_input =
-            cx.new(|cx| TextInput::new(false, ts0.company_filter_placeholder, false, cx).with_icon(GLYPH_SEARCH));
-        let search_input =
-            cx.new(|cx| TextInput::new(false, ts0.library_search_placeholder, false, cx).with_icon(GLYPH_SEARCH));
+        let company_input = cx.new(|cx| {
+            TextInput::new(false, ts0.company_filter_placeholder, false, cx).with_icon(GLYPH_SEARCH)
+        });
+        let search_input = cx.new(|cx| {
+            TextInput::new(false, ts0.library_search_placeholder, false, cx).with_icon(GLYPH_SEARCH)
+        });
         let chat_input = cx.new(|cx| TextInput::new(false, ts0.chat_input_placeholder, false, cx));
 
         let mut ws = Workspace {
@@ -238,6 +246,7 @@ impl Workspace {
             evidence: None,
             methodology: None,
             guardrail: None,
+            metadata_report: None,
             structural: None,
             detail_loading: false,
             detail_error: None,
@@ -437,6 +446,7 @@ impl Workspace {
         self.evidence = None;
         self.methodology = None;
         self.guardrail = None;
+        self.metadata_report = None;
         self.structural = None;
         self.citations.clear();
         self.duplicates.clear();
@@ -478,6 +488,13 @@ impl Workspace {
                         // structured facts so value and binding are evaluated on
                         // the same objects.
                         let brief = vault.read_brief(&tid);
+                        ws.metadata_report = context.as_ref().ok().map(|ctx| {
+                            let title = brief
+                                .as_ref()
+                                .map(|b| b.title.clone())
+                                .unwrap_or_else(|| format!("{} {}", d.object_name, d.period));
+                            transmission::check_entity_frame(ctx, &title)
+                        });
                         let facts = guardrail_facts(
                             context.as_ref().ok(),
                             evidence.as_ref().ok(),
@@ -499,7 +516,8 @@ impl Workspace {
                         ));
                         // F4 layer 2: re-compute derived indicators from the
                         // CALC section's own numbers (pure arithmetic).
-                        ws.structural = Some(structural::check(&d.sections.calculation.0, &guard_cfg));
+                        ws.structural =
+                            Some(structural::check(&d.sections.calculation.0, &guard_cfg));
 
                         // F4 layer 3 (advisory): resolve each number to the source
                         // sentence that supports it. Built from the same inputs as
@@ -516,6 +534,7 @@ impl Workspace {
                             labelled
                                 .excerpts
                                 .push(("公告摘要".into(), ctx.announcement.summary.clone()));
+                            labelled.announcement_company = ctx.announcement_company.clone();
                         }
                         if let Ok(ev) = &evidence {
                             labelled
@@ -524,7 +543,8 @@ impl Workspace {
                             labelled.dto =
                                 binding::facts_from_dto(&ev.facts, binding::FactSource::Excerpt);
                         }
-                        ws.citations = provenance::cite(&d.sections.inference, &labelled, &guard_cfg);
+                        ws.citations =
+                            provenance::cite(&d.sections.inference, &labelled, &guard_cfg);
 
                         // Duplicate / restatement detection over the vault.
                         ws.duplicates = duplicates_for(&vault, &tid, &d, &guard_cfg);
@@ -561,7 +581,10 @@ impl Workspace {
                                     &facts,
                                     &Default::default(),
                                 ));
-                                ws.structural = Some(structural::check(&d.sections.calculation.0, &Default::default()));
+                                ws.structural = Some(structural::check(
+                                    &d.sections.calculation.0,
+                                    &Default::default(),
+                                ));
                                 d.brief_version.get_or_insert(1);
                                 ws.detail = Some(d);
                                 let ts = i18n::strings(ws.lang);
@@ -786,8 +809,7 @@ impl Workspace {
                         } else {
                             None
                         },
-                    )
-                    {
+                    ) {
                         ws.push_toast(
                             format!("{}{e}", ts.toast_audit_failed),
                             ToastKind::Error,
@@ -963,14 +985,19 @@ impl Workspace {
             let state = job.state();
             if let Ok(size) = std::fs::metadata(&job.dest_part) {
                 let n = size.len();
-                if job.got.lock().map(|mut g| {
-                    if *g != n {
-                        *g = n;
-                        true
-                    } else {
-                        false
-                    }
-                }).unwrap_or(false) {
+                if job
+                    .got
+                    .lock()
+                    .map(|mut g| {
+                        if *g != n {
+                            *g = n;
+                            true
+                        } else {
+                            false
+                        }
+                    })
+                    .unwrap_or(false)
+                {
                     changed = true;
                 }
             }
@@ -1003,9 +1030,7 @@ impl Workspace {
                 }
                 let msg = match self.lang {
                     Lang::Zh => "模型进程已退出（详见 wb-data/chat-server.log）".to_string(),
-                    Lang::En => {
-                        "Model process exited (see wb-data/chat-server.log)".to_string()
-                    }
+                    Lang::En => "Model process exited (see wb-data/chat-server.log)".to_string(),
                 };
                 self.chat.server_state = ServerState::Failed(msg);
                 changed = true;
@@ -1085,7 +1110,9 @@ impl Workspace {
     }
 
     pub fn chat_begin_download(&mut self, model_id: &'static str, cx: &mut Context<Self>) {
-        let Some(m) = chat::model_by_id(model_id) else { return };
+        let Some(m) = chat::model_by_id(model_id) else {
+            return;
+        };
         if let Some(existing) = self.chat.downloads.get(model_id) {
             match existing.state() {
                 chat::DownloadState::Running => return,
@@ -1112,17 +1139,15 @@ impl Workspace {
     }
 
     pub fn chat_start_model(&mut self, model_id: &'static str, cx: &mut Context<Self>) {
-        let Some(m) = chat::model_by_id(model_id) else { return };
+        let Some(m) = chat::model_by_id(model_id) else {
+            return;
+        };
         if self.chat.engine.is_none() {
             return;
         }
         let dest = self.cfg.models_dir_or_default().join(m.filename);
         if !dest.is_file() {
-            self.push_toast(
-                format!("{}：{}", m.name, m.filename),
-                ToastKind::Warn,
-                cx,
-            );
+            self.push_toast(format!("{}：{}", m.name, m.filename), ToastKind::Warn, cx);
             return;
         }
         self.chat_start_local(dest, m.name.to_string(), cx);
@@ -1193,7 +1218,12 @@ impl Workspace {
             cx.notify();
         });
 
-        let port = self.chat.server.as_ref().map(|s| s.port).unwrap_or(self.cfg.chat_port);
+        let port = self
+            .chat
+            .server
+            .as_ref()
+            .map(|s| s.port)
+            .unwrap_or(self.cfg.chat_port);
         let mut outgoing = Vec::new();
         // Task-aware mode: the open task's brief, guardrail and structural
         // results become the system prompt.
@@ -1314,8 +1344,8 @@ impl Workspace {
                             .child(self.render_detail_panel(window, cx))
                             .into_any_element()
                     } else {
-                        let avail = (window.viewport_size().width / window.scale_factor())
-                            - px(232.0);
+                        let avail =
+                            (window.viewport_size().width / window.scale_factor()) - px(232.0);
                         let pane: gpui::AnyElement = match self.view {
                             ViewKind::Quadrant => div()
                                 .flex()
@@ -1455,12 +1485,15 @@ impl Workspace {
                 ws.chat_toggle(cx);
             }))
             // 左键点击任意空白处关闭展开的菜单栏下拉（菜单项/菜单栏自身均 stop_propagation）
-            .on_mouse_down(MouseButton::Left, cx.listener(|ws, _ev, _w, cx| {
-                if ws.open_menu.is_some() {
-                    ws.open_menu = None;
-                    cx.notify();
-                }
-            }))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|ws, _ev, _w, cx| {
+                    if ws.open_menu.is_some() {
+                        ws.open_menu = None;
+                        cx.notify();
+                    }
+                }),
+            )
             .child(self.render_topbar(window, cx))
             .child(self.render_menubar(cx))
             .when(!self.toasts.is_empty(), |el| {
@@ -1474,7 +1507,9 @@ impl Workspace {
                     .min_h_0()
                     .child(self.render_sidebar(cx))
                     .child(main_pane)
-                    .when(self.chat.open, |el| el.child(self.render_chat_panel(window, cx))),
+                    .when(self.chat.open, |el| {
+                        el.child(self.render_chat_panel(window, cx))
+                    }),
             )
             .when(self.ctx_menu_task.is_some(), |el| {
                 el.child(self.render_task_ctx_menu(cx))
@@ -1488,34 +1523,47 @@ impl Workspace {
     fn render_task_ctx_menu(&mut self, cx: &mut Context<Self>) -> gpui::Deferred {
         let (mtid, mstatus, p) = self.ctx_menu_task.clone().unwrap();
         let can_review = mstatus == "WAITING_REVIEW";
-        let mk = move |label: &'static str, enabled: bool, act: &'static str, tid: String, cx: &mut Context<Self>| {
+        let mk = move |label: &'static str,
+                       enabled: bool,
+                       act: &'static str,
+                       tid: String,
+                       cx: &mut Context<Self>| {
             let mut d = div().px_3().py_1().text_size(px(12.0)).child(label);
             if enabled {
                 d = d
                     .text_color(c(FG))
                     .cursor_pointer()
                     .hover(|s| s.bg(c(ACCENT_DIM)))
-                    .on_mouse_down(MouseButton::Left, cx.listener(move |ws, _ev, _w, cx| {
-                        ws.ctx_menu_task = None;
-                        match act {
-                            "open" => ws.open_task(&tid, cx),
-                            "approve" => {
-                                ws.pending_verdict = Some((tid.clone(), Verdict::Approve));
-                                ws.open_task(&tid, cx);
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(move |ws, _ev, _w, cx| {
+                            ws.ctx_menu_task = None;
+                            match act {
+                                "open" => ws.open_task(&tid, cx),
+                                "approve" => {
+                                    ws.pending_verdict = Some((tid.clone(), Verdict::Approve));
+                                    ws.open_task(&tid, cx);
+                                }
+                                "reject" => {
+                                    ws.pending_verdict = Some((tid.clone(), Verdict::Reject));
+                                    ws.open_task(&tid, cx);
+                                }
+                                "copy" => {
+                                    cx.write_to_clipboard(gpui::ClipboardItem::new_string(
+                                        tid.clone(),
+                                    ));
+                                    ws.push_toast(
+                                        "任务 ID 已复制".to_string(),
+                                        ToastKind::Info,
+                                        cx,
+                                    );
+                                }
+                                _ => {}
                             }
-                            "reject" => {
-                                ws.pending_verdict = Some((tid.clone(), Verdict::Reject));
-                                ws.open_task(&tid, cx);
-                            }
-                            "copy" => {
-                                cx.write_to_clipboard(gpui::ClipboardItem::new_string(tid.clone()));
-                                ws.push_toast("任务 ID 已复制".to_string(), ToastKind::Info, cx);
-                            }
-                            _ => {}
-                        }
-                        cx.notify();
-                        cx.stop_propagation();
-                    }));
+                            cx.notify();
+                            cx.stop_propagation();
+                        }),
+                    );
             } else {
                 d = d.text_color(c(DIM));
             }
@@ -1554,7 +1602,9 @@ impl Workspace {
                 cands.push(e.clone());
             }
         }
-        cands.into_iter().find(|e| e.read(cx).focus.is_focused(window))
+        cands
+            .into_iter()
+            .find(|e| e.read(cx).focus.is_focused(window))
     }
 
     fn menu_forward_paste(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -1591,16 +1641,19 @@ impl Workspace {
                 .when(open, |el| el.bg(c(ACCENT_DIM)))
                 .hover(|s| s.bg(c(ACCENT_DIM)))
                 .cursor_pointer()
-                .on_mouse_down(MouseButton::Left, cx.listener(move |ws, ev: &MouseDownEvent, _w, cx| {
-                    if ws.open_menu == Some(kind) {
-                        ws.open_menu = None;
-                    } else {
-                        ws.open_menu = Some(kind);
-                        ws.menu_anchor_x = ev.position.x;
-                    }
-                    cx.notify();
-                    cx.stop_propagation();
-                }))
+                .on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(move |ws, ev: &MouseDownEvent, _w, cx| {
+                        if ws.open_menu == Some(kind) {
+                            ws.open_menu = None;
+                        } else {
+                            ws.open_menu = Some(kind);
+                            ws.menu_anchor_x = ev.position.x;
+                        }
+                        cx.notify();
+                        cx.stop_propagation();
+                    }),
+                )
                 .on_hover({
                     // 菜单已展开时悬停切换（Windows 行为）；on_hover 是纯闭包，
                     // 经实体句柄回写状态
@@ -1646,33 +1699,36 @@ impl Workspace {
                 .text_color(c(FG))
                 .cursor_pointer()
                 .hover(|s| s.bg(c(ACCENT_DIM)))
-                .on_mouse_down(MouseButton::Left, cx.listener(move |ws, _ev, window, cx| {
-                    ws.open_menu = None;
-                    match act {
-                        "refresh" => ws.reload_queue(cx),
-                        "export" => ws.export_audit(cx),
-                        "quit" => cx.quit(),
-                        "cut" => ws.menu_forward_cut_copy(true, window, cx),
-                        "copy" => ws.menu_forward_cut_copy(false, window, cx),
-                        "paste" => ws.menu_forward_paste(window, cx),
-                        "selall" => ws.menu_forward_select_all(window, cx),
-                        "v-inbox" => ws.view = ViewKind::Inbox,
-                        "v-library" => ws.view = ViewKind::Library,
-                        "v-quadrant" => ws.view = ViewKind::Quadrant,
-                        "v-audit" => ws.view = ViewKind::AuditTrail,
-                        "v-analytics" => ws.view = ViewKind::Analytics,
-                        "chat" => ws.chat_toggle(cx),
-                        "lang" => ws.toggle_language(cx),
-                        "shortcuts" => ws.show_shortcuts = true,
-                        "about" => {
-                            let ts = i18n::strings(ws.lang);
-                            ws.push_toast(ts.about_text.to_string(), ToastKind::Info, cx);
+                .on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(move |ws, _ev, window, cx| {
+                        ws.open_menu = None;
+                        match act {
+                            "refresh" => ws.reload_queue(cx),
+                            "export" => ws.export_audit(cx),
+                            "quit" => cx.quit(),
+                            "cut" => ws.menu_forward_cut_copy(true, window, cx),
+                            "copy" => ws.menu_forward_cut_copy(false, window, cx),
+                            "paste" => ws.menu_forward_paste(window, cx),
+                            "selall" => ws.menu_forward_select_all(window, cx),
+                            "v-inbox" => ws.view = ViewKind::Inbox,
+                            "v-library" => ws.view = ViewKind::Library,
+                            "v-quadrant" => ws.view = ViewKind::Quadrant,
+                            "v-audit" => ws.view = ViewKind::AuditTrail,
+                            "v-analytics" => ws.view = ViewKind::Analytics,
+                            "chat" => ws.chat_toggle(cx),
+                            "lang" => ws.toggle_language(cx),
+                            "shortcuts" => ws.show_shortcuts = true,
+                            "about" => {
+                                let ts = i18n::strings(ws.lang);
+                                ws.push_toast(ts.about_text.to_string(), ToastKind::Info, cx);
+                            }
+                            _ => {}
                         }
-                        _ => {}
-                    }
-                    cx.notify();
-                    cx.stop_propagation();
-                }));
+                        cx.notify();
+                        cx.stop_propagation();
+                    }),
+                );
         } else {
             d = d.text_color(c(DIM));
         }
@@ -1816,17 +1872,12 @@ impl Workspace {
                     ws.chat_toggle(cx);
                 },
             ))
-            .child(self.button(
-                "?",
-                Btn::Ghost,
-                None,
-                _w,
-                cx,
-                |ws, _e, _w, cx| {
+            .child(
+                self.button("?", Btn::Ghost, None, _w, cx, |ws, _e, _w, cx| {
                     ws.show_shortcuts = !ws.show_shortcuts;
                     cx.notify();
-                },
-            ))
+                }),
+            )
     }
 
     /// 220px nav column on SURFACE with a quiet stats/config footer.
@@ -2014,38 +2065,51 @@ impl Workspace {
         }
         let avail = (window.viewport_size().width / window.scale_factor()) - px(232.0 + 16.0 * 2.0);
         let modal_ml = ((avail - px(440.0)) / 2.0).max(px(0.0));
-        div().flex().flex_col().flex_1().min_h_0().justify_center().child(
-            div()
-                .ml(modal_ml)
-                .w(px(440.0))
-                .flex()
-                .flex_col()
-                .gap_2()
-                .rounded_lg()
-                .bg(c(PANEL))
-                .border_1()
-                .border_color(c(BORDER))
-                .p_4()
-                .child(
-                    div()
-                        .text_size(px(T15))
-                        .font_weight(gpui::FontWeight::SEMIBOLD)
-                        .text_color(c(FG))
-                        .child(ts.shortcuts_title),
-                )
-                .child(list)
-                .child(
-                    div()
-                        .flex()
-                        .flex_row()
-                        .justify_end()
-                        .pt_1()
-                        .child(self.button(ts.close, Btn::Secondary, None, window, cx, |ws, _e, _w, cx| {
-                            ws.show_shortcuts = false;
-                            cx.notify();
-                        })),
-                ),
-        )
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h_0()
+            .justify_center()
+            .child(
+                div()
+                    .ml(modal_ml)
+                    .w(px(440.0))
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .rounded_lg()
+                    .bg(c(PANEL))
+                    .border_1()
+                    .border_color(c(BORDER))
+                    .p_4()
+                    .child(
+                        div()
+                            .text_size(px(T15))
+                            .font_weight(gpui::FontWeight::SEMIBOLD)
+                            .text_color(c(FG))
+                            .child(ts.shortcuts_title),
+                    )
+                    .child(list)
+                    .child(
+                        div()
+                            .flex()
+                            .flex_row()
+                            .justify_end()
+                            .pt_1()
+                            .child(self.button(
+                                ts.close,
+                                Btn::Secondary,
+                                None,
+                                window,
+                                cx,
+                                |ws, _e, _w, cx| {
+                                    ws.show_shortcuts = false;
+                                    cx.notify();
+                                },
+                            )),
+                    ),
+            )
     }
 
     /// Button styles: Primary (accent fill), Secondary (raised), Ghost (transparent),
@@ -2267,7 +2331,9 @@ impl Workspace {
                 .child(div().w(px(56.0)).child(ts.col_period))
                 .child(div().w(px(104.0)).child(ts.col_status))
                 .child(div().w(px(84.0)).child(ts.col_time))
-                .when(with_ids, |el| el.child(div().flex_1().min_w_0().child(ts.col_task))),
+                .when(with_ids, |el| {
+                    el.child(div().flex_1().min_w_0().child(ts.col_task))
+                }),
         );
 
         // List: transparent rows + hairline dividers + hover lift.
@@ -2360,12 +2426,10 @@ impl Workspace {
                         .text_color(c(FG2))
                         .child(t.period.clone()),
                 )
-                .child(
-                    div().w(px(104.0)).child(Badge::new(
-                        i18n::status_label(self.lang, &t.status),
-                        status_tone(&t.status),
-                    )),
-                )
+                .child(div().w(px(104.0)).child(Badge::new(
+                    i18n::status_label(self.lang, &t.status),
+                    status_tone(&t.status),
+                )))
                 .child(
                     div()
                         .w(px(84.0))
@@ -2389,16 +2453,19 @@ impl Workspace {
             let tid_rc = tid.clone();
             let status_rc = t.status.clone();
             list = list.child(
-                row.on_mouse_down(MouseButton::Right, cx.listener(move |ws, ev: &MouseDownEvent, _w, cx| {
+                row.on_mouse_down(
+                    MouseButton::Right,
+                    cx.listener(move |ws, ev: &MouseDownEvent, _w, cx| {
                         // 任务行右键：展开操作菜单（打开详情/通过/驳回/复制任务ID）
                         ws.ctx_menu_task = Some((tid_rc.clone(), status_rc.clone(), ev.position));
                         cx.notify();
                         cx.stop_propagation();
-                    }))
-                    .on_click(cx.listener(move |ws, _e: &ClickEvent, _w, cx| {
-                        ws.ctx_menu_task = None;
-                        ws.open_task(&tid, cx);
-                    })),
+                    }),
+                )
+                .on_click(cx.listener(move |ws, _e: &ClickEvent, _w, cx| {
+                    ws.ctx_menu_task = None;
+                    ws.open_task(&tid, cx);
+                })),
             );
         }
         pane = pane.child(list);
@@ -2447,13 +2514,23 @@ impl Workspace {
             Some("FAILED"),
             Some("CANCELLED"),
         ];
-        let mut chip_row = div().flex().flex_row().flex_wrap().items_center().gap_1().px_5().pb_3();
+        let mut chip_row = div()
+            .flex()
+            .flex_row()
+            .flex_wrap()
+            .items_center()
+            .gap_1()
+            .px_5()
+            .pb_3();
         for chip in chips {
             let active = self.library_status_filter.as_deref() == chip;
             let count = self
                 .library_hits
                 .iter()
-                .filter(|(b, _)| chip.map(|c| status_matches(c, &b.frontmatter.status)).unwrap_or(true))
+                .filter(|(b, _)| {
+                    chip.map(|c| status_matches(c, &b.frontmatter.status))
+                        .unwrap_or(true)
+                })
                 .count();
             let label = match chip {
                 None => format!("{} {}", ts.all, count),
@@ -2565,9 +2642,11 @@ impl Workspace {
                         .child(tid.clone()),
                 );
             let brief = brief.clone();
-            list = list.child(row.on_click(cx.listener(move |ws, _e: &ClickEvent, _w, cx| {
-                ws.open_library_reader(brief.clone(), cx);
-            })));
+            list = list.child(
+                row.on_click(cx.listener(move |ws, _e: &ClickEvent, _w, cx| {
+                    ws.open_library_reader(brief.clone(), cx);
+                })),
+            );
         }
         pane = pane.child(list);
         pane
@@ -2633,17 +2712,12 @@ impl Workspace {
             let mut row_el = div().flex().flex_row().flex_1().min_h_0().gap_2();
             // Importance down the left.
             row_el = row_el.child(
-                div()
-                    .w(px(64.0))
-                    .flex()
-                    .flex_col()
-                    .justify_center()
-                    .child(
-                        div()
-                            .text_size(px(T11))
-                            .text_color(c(FG3))
-                            .child(row_labels[row]),
-                    ),
+                div().w(px(64.0)).flex().flex_col().justify_center().child(
+                    div()
+                        .text_size(px(T11))
+                        .text_color(c(FG3))
+                        .child(row_labels[row]),
+                ),
             );
             for col in 0..2 {
                 let idx = row * 2 + col;
@@ -2682,26 +2756,18 @@ impl Workspace {
                 if cells[idx].is_empty() {
                     // Empty on purpose, and saying so.
                     cell = cell.child(
-                        div()
-                            .flex_1()
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .child(
-                                div()
-                                    .text_size(px(T12))
-                                    .text_color(c(FG3))
-                                    .child(if idx == 0 { ts.q_empty_p1 } else { ts.q_empty }),
-                            ),
+                        div().flex_1().flex().items_center().justify_center().child(
+                            div()
+                                .text_size(px(T12))
+                                .text_color(c(FG3))
+                                .child(if idx == 0 { ts.q_empty_p1 } else { ts.q_empty }),
+                        ),
                     );
                 }
                 for t in &cells[idx] {
                     let tid = t.task_id.clone();
-                    let criterion = format!(
-                        "{} · {}",
-                        t.priority,
-                        human_time(self.lang, &t.updated_at)
-                    );
+                    let criterion =
+                        format!("{} · {}", t.priority, human_time(self.lang, &t.updated_at));
                     // Two-line card: identity + action, then the criteria.
                     let mut card = div()
                         .id(sid(format!("q-{tid}")))
@@ -2993,7 +3059,11 @@ fn duplicates_for(
                 .collect(),
         },
     };
-    let others: Vec<BriefIdentity> = vault.search("").iter().map(|(b, _)| identity_of(b)).collect();
+    let others: Vec<BriefIdentity> = vault
+        .search("")
+        .iter()
+        .map(|(b, _)| identity_of(b))
+        .collect();
     duplicate::find_duplicates(&me, &others, cfg)
 }
 
@@ -3062,10 +3132,7 @@ fn presummary_for(
         }
         let mut inputs = EvidenceInputs::default();
         inputs.metrics.extend(calc.values().copied());
-        Some(
-            guardrail_check(text, &build_evidence_numbers(&inputs), cfg)
-                .ok(),
-        )
+        Some(guardrail_check(text, &build_evidence_numbers(&inputs), cfg).ok())
     };
     let before_ok = verdict(
         v1.section(wb_core::vault::SectionKind::Inference)
@@ -3196,7 +3263,12 @@ mod tests {
         let context = ContextBundle::default();
         let evidence = Evidence::default();
         let facts = guardrail_facts(Some(&context), Some(&evidence), Some(&brief));
-        let guardrail = guardrail_check_with_facts("扣非净利润1652万元", &facts, &Default::default());
-        assert!(!guardrail.ok(), "brief CALC must not count as independent evidence: {:?}", guardrail.spans);
+        let guardrail =
+            guardrail_check_with_facts("扣非净利润1652万元", &facts, &Default::default());
+        assert!(
+            !guardrail.ok(),
+            "brief CALC must not count as independent evidence: {:?}",
+            guardrail.spans
+        );
     }
 }

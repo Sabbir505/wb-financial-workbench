@@ -58,6 +58,8 @@ pub struct SourceRef {
     /// Byte offsets of `quote` inside the source text (excerpts only).
     pub quote_start: usize,
     pub quote_end: usize,
+    /// Company that owns the announcement evidence, not necessarily the brief subject.
+    pub owner: Option<crate::model::EntityRef>,
 }
 
 /// One number in the model-written text, with its provenance if it has any.
@@ -91,6 +93,8 @@ pub struct LabelledEvidence {
     /// that the prose sources cannot, so they must participate in both the
     /// guardrail and the citation set.
     pub dto: Vec<EvidenceFact>,
+    /// Announcement company that owns the evidence figures.
+    pub announcement_company: Option<crate::model::EntityRef>,
 }
 
 impl LabelledEvidence {
@@ -163,10 +167,7 @@ fn evidence_sources(ev: &LabelledEvidence) -> Vec<(f64, SourceDraft)> {
                     FactSource::Metric => SourceKind::Metric,
                     FactSource::Excerpt | FactSource::Legacy => SourceKind::Excerpt,
                 },
-                key: fact
-                    .metric_id
-                    .clone()
-                    .unwrap_or_else(|| fact.label.clone()),
+                key: fact.metric_id.clone().unwrap_or_else(|| fact.label.clone()),
                 text: None,
                 offset: None,
             },
@@ -323,6 +324,7 @@ pub fn cite(text: &str, ev: &LabelledEvidence, cfg: &GuardrailConfig) -> Vec<Cit
                         quote,
                         quote_start,
                         quote_end,
+                        owner: ev.announcement_company.clone(),
                     })
                 })
             } else {
@@ -369,6 +371,7 @@ mod tests {
                     .into(),
             )],
             dto: Vec::new(),
+            announcement_company: None,
         }
     }
 
@@ -400,7 +403,10 @@ mod tests {
         let text = "扣非净利低于归母净利约1652万元。";
         let cites = cite(text, &sdic(), &cfg());
         let c = cites.iter().find(|c| c.raw == "1652").expect("1652 span");
-        assert!(!c.traced(), "1652 was produced by the model, not the sources");
+        assert!(
+            !c.traced(),
+            "1652 was produced by the model, not the sources"
+        );
         assert_eq!(untraced(&cites).len(), 1);
     }
 
@@ -410,7 +416,11 @@ mod tests {
         let cites = cite(text, &sdic(), &cfg());
         let c = cites.iter().find(|c| c.raw == "24.83").expect("span");
         let src = c.source.as_ref().expect("24.83 is in the metrics");
-        assert!(src.quote.contains("营业收入24.83亿元"), "got {:?}", src.quote);
+        assert!(
+            src.quote.contains("营业收入24.83亿元"),
+            "got {:?}",
+            src.quote
+        );
         assert!(src.quote_start < src.quote_end);
     }
 
@@ -443,6 +453,18 @@ mod tests {
         assert_eq!(src.kind, SourceKind::Excerpt);
         assert_eq!(src.key, "revenue");
         assert!((src.evidence - 24.83).abs() < 1e-9);
+    }
+
+    #[test]
+    fn citation_carries_the_announcement_company_owner() {
+        let mut ev = sdic();
+        ev.announcement_company = Some(crate::model::EntityRef {
+            id: Some("S300806".into()),
+            name: "斯迪克".into(),
+        });
+        let cites = cite("前三季度营业收入24.83亿元。", &ev, &cfg());
+        let src = cites[0].source.as_ref().expect("traced source");
+        assert_eq!(src.owner.as_ref().map(|c| c.name.as_str()), Some("斯迪克"));
     }
 
     #[test]
@@ -503,7 +525,10 @@ mod tests {
         let c = cites.iter().find(|c| c.raw == "-7483.90").expect("span");
         let q = &c.source.as_ref().unwrap().quote;
         assert!(q.contains("7483.90"), "got {q:?}");
-        assert!(!q.contains("存货"), "quote crossed a clause boundary: {q:?}");
+        assert!(
+            !q.contains("存货"),
+            "quote crossed a clause boundary: {q:?}"
+        );
     }
 
     #[test]

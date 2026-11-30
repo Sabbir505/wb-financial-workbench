@@ -46,7 +46,10 @@ pub struct ModelInfo {
 
 impl ModelInfo {
     pub fn url(&self) -> String {
-        format!("https://huggingface.co/{}/resolve/main/{}", self.repo, self.filename)
+        format!(
+            "https://huggingface.co/{}/resolve/main/{}",
+            self.repo, self.filename
+        )
     }
     pub fn note(&self, lang: Lang) -> &'static str {
         match lang {
@@ -202,7 +205,11 @@ pub fn detect_device() -> DeviceProfile {
         .and_then(|o| String::from_utf8(o.stdout).ok())
         .and_then(|s| parse_nvidia_smi(&s));
     let ram_gb = std::process::Command::new("powershell")
-        .args(["-NoProfile", "-Command", "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory"])
+        .args([
+            "-NoProfile",
+            "-Command",
+            "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory",
+        ])
         .output()
         .ok()
         .filter(|o| o.status.success())
@@ -362,10 +369,7 @@ impl ModelSource {
 
 /// Merge newly discovered models into the UI list, deduped by path.
 /// Returns true when something was added.
-pub fn merge_discovered(
-    dst: &mut Vec<DiscoveredModel>,
-    src: Vec<DiscoveredModel>,
-) -> bool {
+pub fn merge_discovered(dst: &mut Vec<DiscoveredModel>, src: Vec<DiscoveredModel>) -> bool {
     let mut added = false;
     for m in src {
         if !dst.iter().any(|d| d.path == m.path) {
@@ -439,7 +443,12 @@ fn quick_scan_local_models_at(models_dir: &Path, min_bytes: u64) -> Vec<Discover
             let size_gb = std::fs::metadata(&path)
                 .map(|m| m.len() as f32 / 1024.0 / 1024.0 / 1024.0)
                 .unwrap_or(0.0);
-            DiscoveredModel { name, path, size_gb, source }
+            DiscoveredModel {
+                name,
+                path,
+                size_gb,
+                source,
+            }
         })
         .collect()
 }
@@ -534,16 +543,26 @@ fn scan_ollama_models_at(root: &Path) -> Vec<(PathBuf, String, ModelSource)> {
     let mut jsons = Vec::new();
     walk_files(&manifests, 4, &mut jsons);
     for mf in jsons {
-        let Ok(text) = std::fs::read_to_string(&mf) else { continue };
-        let Ok(v) = serde_json::from_str::<Value>(&text) else { continue };
-        let Some(layers) = v["layers"].as_array() else { continue };
-        let Some(layer) = layers
-            .iter()
-            .find(|l| l["mediaType"].as_str().map(|m| m.contains("image.model")).unwrap_or(false))
-        else {
+        let Ok(text) = std::fs::read_to_string(&mf) else {
             continue;
         };
-        let Some(digest) = layer["digest"].as_str() else { continue };
+        let Ok(v) = serde_json::from_str::<Value>(&text) else {
+            continue;
+        };
+        let Some(layers) = v["layers"].as_array() else {
+            continue;
+        };
+        let Some(layer) = layers.iter().find(|l| {
+            l["mediaType"]
+                .as_str()
+                .map(|m| m.contains("image.model"))
+                .unwrap_or(false)
+        }) else {
+            continue;
+        };
+        let Some(digest) = layer["digest"].as_str() else {
+            continue;
+        };
         let hex = digest.trim_start_matches("sha256:");
         if hex.is_empty() {
             continue;
@@ -655,7 +674,10 @@ pub struct DownloadJob {
 
 impl DownloadJob {
     pub fn state(&self) -> DownloadState {
-        self.state.lock().map(|g| g.clone()).unwrap_or(DownloadState::Running)
+        self.state
+            .lock()
+            .map(|g| g.clone())
+            .unwrap_or(DownloadState::Running)
     }
     pub fn got_bytes(&self) -> u64 {
         self.got.lock().map(|g| *g).unwrap_or(0)
@@ -736,8 +758,7 @@ pub fn start_download(m: &ModelInfo, dir: &Path) -> Result<DownloadJob, String> 
 
 fn find_curl() -> Option<PathBuf> {
     // Prefer System32's curl.exe; fall back to PATH via plain name.
-    let sys = std::env::var_os("SystemRoot")
-        .map(|r| PathBuf::from(r).join("System32/curl.exe"));
+    let sys = std::env::var_os("SystemRoot").map(|r| PathBuf::from(r).join("System32/curl.exe"));
     if let Some(p) = sys {
         if p.is_file() {
             return Some(p);
@@ -850,13 +871,19 @@ pub fn build_system_context_ext(
     match lang {
         Lang::Zh => s.push_str(&format!(
             "【当前任务】{} {}（{}）\n状态：{} · 简报 v{}\n",
-            detail.object_name, detail.period, detail.task_id,
-            detail.status, detail.brief_version.unwrap_or(1)
+            detail.object_name,
+            detail.period,
+            detail.task_id,
+            detail.status,
+            detail.brief_version.unwrap_or(1)
         )),
         Lang::En => s.push_str(&format!(
             "[Current task] {} {} ({})\nStatus: {} · brief v{}\n",
-            detail.object_name, detail.period, detail.task_id,
-            detail.status, detail.brief_version.unwrap_or(1)
+            detail.object_name,
+            detail.period,
+            detail.task_id,
+            detail.status,
+            detail.brief_version.unwrap_or(1)
         )),
     }
     let calc: Vec<String> = detail
@@ -901,10 +928,7 @@ pub fn build_system_context_ext(
     }
     if let Some(ev) = evidence {
         match lang {
-            Lang::Zh => s.push_str(&format!(
-                "【证据摘录】{}\n",
-                truncate(&ev.excerpt, 1200)
-            )),
+            Lang::Zh => s.push_str(&format!("【证据摘录】{}\n", truncate(&ev.excerpt, 1200))),
             Lang::En => s.push_str(&format!(
                 "[Evidence excerpt] {}\n",
                 truncate(&ev.excerpt, 1200)
@@ -927,19 +951,27 @@ pub fn build_system_context_ext(
         for c in citations.iter().filter(|c| c.traced()).take(20) {
             if let Some(src_ref) = &c.source {
                 let quote = truncate(&src_ref.quote, 120);
+                let owner = src_ref
+                    .owner
+                    .as_ref()
+                    .map(|c| c.name.as_str())
+                    .filter(|name| !name.trim().is_empty())
+                    .unwrap_or("unknown");
                 match lang {
                     Lang::Zh => s.push_str(&format!(
-                        "- {} ← {}（{}）{}\n",
+                        "- {} ← {}（{}；数字归属：{}）{}\n",
                         c.raw,
                         src_ref.key,
                         src_ref.kind.as_str(),
+                        owner,
                         quote
                     )),
                     Lang::En => s.push_str(&format!(
-                        "- {} <- {} ({}) {}\n",
+                        "- {} <- {} ({}; number owner: {}) {}\n",
                         c.raw,
                         src_ref.key,
                         src_ref.kind.as_str(),
+                        owner,
                         quote
                     )),
                 }
@@ -1054,7 +1086,12 @@ impl ChatState {
     /// Lazy probe: quick engine checks are instant; the full-machine sweep
     /// runs on a background thread (only if the quick checks miss); device
     /// detection spawns nvidia-smi + PowerShell.
-    pub fn ensure_probed(&mut self, data_dir: &Path, models_dir: &Path, cx: &mut gpui::Context<crate::workspace::Workspace>) {
+    pub fn ensure_probed(
+        &mut self,
+        data_dir: &Path,
+        models_dir: &Path,
+        cx: &mut gpui::Context<crate::workspace::Workspace>,
+    ) {
         if self.probed {
             return;
         }
@@ -1115,8 +1152,11 @@ impl ChatState {
             }
             changed = true;
         }
-        let incoming: Vec<DiscoveredModel> =
-            self.models_slot.lock().map(|mut g| g.drain(..).collect()).unwrap_or_default();
+        let incoming: Vec<DiscoveredModel> = self
+            .models_slot
+            .lock()
+            .map(|mut g| g.drain(..).collect())
+            .unwrap_or_default();
         if !incoming.is_empty() && merge_discovered(&mut self.local_models, incoming) {
             changed = true;
         }
@@ -1149,10 +1189,17 @@ impl crate::workspace::Workspace {
         use crate::theme::*;
         use crate::workspace::Btn;
         let ts = i18n::strings(self.lang);
-        let close = self.button("", Btn::Ghost, Some("\u{E8BB}"), _window, cx, |ws, _e, _w, cx| {
-            ws.chat.open = false;
-            cx.notify();
-        });
+        let close = self.button(
+            "",
+            Btn::Ghost,
+            Some("\u{E8BB}"),
+            _window,
+            cx,
+            |ws, _e, _w, cx| {
+                ws.chat.open = false;
+                cx.notify();
+            },
+        );
         let probing = self.chat.probing();
         let (dot, status): (Hsla, String) = match &self.chat.server_state {
             ServerState::Ready => (
@@ -1252,8 +1299,8 @@ impl crate::workspace::Workspace {
         );
 
         let engine_missing = self.chat.engine.is_none();
-        let show_catalog =
-            engine_missing == false && (self.chat.catalog_view || self.chat.server_state != ServerState::Ready);
+        let show_catalog = engine_missing == false
+            && (self.chat.catalog_view || self.chat.server_state != ServerState::Ready);
         let mut body = div()
             .flex()
             .flex_col()
@@ -1309,14 +1356,28 @@ impl crate::workspace::Workspace {
             );
         }
         let send_btn = if streaming {
-            self.button(ts.chat_stop, Btn::Secondary, None, _window, cx, |ws, _e, _w, cx| {
-                ws.chat.stop_stream();
-                cx.notify();
-            })
+            self.button(
+                ts.chat_stop,
+                Btn::Secondary,
+                None,
+                _window,
+                cx,
+                |ws, _e, _w, cx| {
+                    ws.chat.stop_stream();
+                    cx.notify();
+                },
+            )
         } else {
-            self.button(ts.chat_send, Btn::Primary, None, _window, cx, |ws, _e, _w, cx| {
-                ws.chat_send(cx);
-            })
+            self.button(
+                ts.chat_send,
+                Btn::Primary,
+                None,
+                _window,
+                cx,
+                |ws, _e, _w, cx| {
+                    ws.chat_send(cx);
+                },
+            )
         };
         footer = footer.child(
             div()
@@ -1397,24 +1458,45 @@ impl crate::workspace::Workspace {
                             .text_color(c(FG))
                             .child(ts.engine_cmd_hint),
                     )
-                    .child(self.button("", Btn::Ghost, Some("\u{E8C8}"), _window, cx, |_ws, _e, _w, cx| {
-                        cx.write_to_clipboard(gpui::ClipboardItem::new_string(
-                            "winget install llama.cpp".to_string(),
-                        ));
-                        cx.notify();
-                    })),
+                    .child(self.button(
+                        "",
+                        Btn::Ghost,
+                        Some("\u{E8C8}"),
+                        _window,
+                        cx,
+                        |_ws, _e, _w, cx| {
+                            cx.write_to_clipboard(gpui::ClipboardItem::new_string(
+                                "winget install llama.cpp".to_string(),
+                            ));
+                            cx.notify();
+                        },
+                    )),
             )
             .child(
                 div()
                     .flex()
                     .flex_row()
                     .gap_2()
-                    .child(self.button(ts.engine_releases, Btn::Primary, Some("\u{E774}"), _window, cx, |_ws, _e, _w, cx| {
-                        cx.open_url("https://github.com/ggml-org/llama.cpp/releases");
-                    }))
-                    .child(self.button(ts.engine_recheck, Btn::Secondary, None, _window, cx, |ws, _e, _w, cx| {
-                        ws.chat_recheck(cx);
-                    })),
+                    .child(self.button(
+                        ts.engine_releases,
+                        Btn::Primary,
+                        Some("\u{E774}"),
+                        _window,
+                        cx,
+                        |_ws, _e, _w, cx| {
+                            cx.open_url("https://github.com/ggml-org/llama.cpp/releases");
+                        },
+                    ))
+                    .child(self.button(
+                        ts.engine_recheck,
+                        Btn::Secondary,
+                        None,
+                        _window,
+                        cx,
+                        |ws, _e, _w, cx| {
+                            ws.chat_recheck(cx);
+                        },
+                    )),
             )
     }
 
@@ -1465,7 +1547,15 @@ impl crate::workspace::Workspace {
                 .map(|s| s.model_name == m.name)
                 .unwrap_or(false)
                 && self.chat.server_state == ServerState::Ready;
-            let mut card = div().flex().flex_col().gap_1p5().p_3().rounded_lg().bg(c(RAISED)).border_1().border_color(if active { c(ACCENT) } else { c(BORDER) });
+            let mut card = div()
+                .flex()
+                .flex_col()
+                .gap_1p5()
+                .p_3()
+                .rounded_lg()
+                .bg(c(RAISED))
+                .border_1()
+                .border_color(if active { c(ACCENT) } else { c(BORDER) });
             card = card
                 .child(
                     div()
@@ -1505,22 +1595,40 @@ impl crate::workspace::Workspace {
             // Action row: download (with progress) → start / stop.
             let mid = m.id;
             let action: gpui::AnyElement = if active {
-                self.button(ts.model_stop, Btn::DangerGhost, None, _window, cx, |ws, _e, _w, cx| {
-                    ws.chat_stop_server(cx);
-                })
+                self.button(
+                    ts.model_stop,
+                    Btn::DangerGhost,
+                    None,
+                    _window,
+                    cx,
+                    |ws, _e, _w, cx| {
+                        ws.chat_stop_server(cx);
+                    },
+                )
                 .into_any_element()
             } else if downloaded {
                 let mid = m.id;
-                self.button(ts.model_use, Btn::Primary, None, _window, cx, move |ws, _e, _w, cx| {
-                    ws.chat_start_model(mid, cx);
-                })
+                self.button(
+                    ts.model_use,
+                    Btn::Primary,
+                    None,
+                    _window,
+                    cx,
+                    move |ws, _e, _w, cx| {
+                        ws.chat_start_model(mid, cx);
+                    },
+                )
                 .into_any_element()
             } else if let Some(job) = job {
                 match job.state() {
                     DownloadState::Running => {
                         let got = job.got_bytes() as f64;
                         let total = (m.size_gb as f64) * 1024.0 * 1024.0 * 1024.0;
-                        let pct = if total > 0.0 { ((got / total) * 100.0).clamp(0.0, 100.0) } else { 0.0 };
+                        let pct = if total > 0.0 {
+                            ((got / total) * 100.0).clamp(0.0, 100.0)
+                        } else {
+                            0.0
+                        };
                         div()
                             .flex()
                             .flex_col()
@@ -1573,17 +1681,31 @@ impl crate::workspace::Workspace {
                         .into_any_element(),
                     _ => {
                         let mid = m.id;
-                        self.button(ts.model_download, Btn::Secondary, Some("\u{E896}"), _window, cx, move |ws, _e, _w, cx| {
-                            ws.chat_begin_download(mid, cx);
-                        })
+                        self.button(
+                            ts.model_download,
+                            Btn::Secondary,
+                            Some("\u{E896}"),
+                            _window,
+                            cx,
+                            move |ws, _e, _w, cx| {
+                                ws.chat_begin_download(mid, cx);
+                            },
+                        )
                         .into_any_element()
                     }
                 }
             } else {
                 let mid = m.id;
-                self.button(ts.model_download, Btn::Secondary, Some("\u{E896}"), _window, cx, move |ws, _e, _w, cx| {
-                    ws.chat_begin_download(mid, cx);
-                })
+                self.button(
+                    ts.model_download,
+                    Btn::Secondary,
+                    Some("\u{E896}"),
+                    _window,
+                    cx,
+                    move |ws, _e, _w, cx| {
+                        ws.chat_begin_download(mid, cx);
+                    },
+                )
                 .into_any_element()
             };
             card = card.child(div().flex().flex_row().items_center().gap_2().child(action));
@@ -1662,16 +1784,16 @@ impl crate::workspace::Workspace {
                                     )),
                             ),
                     )
-                    .child(
-                        div()
-                            .text_size(px(T11))
-                            .text_color(tier_color)
-                            .child(""),
-                    )
+                    .child(div().text_size(px(T11)).text_color(tier_color).child(""))
                     .child({
                         let path = dm.path.clone();
                         let name = dm.name.clone();
-                        self.button(ts.model_use, Btn::Secondary, None, _window, cx,
+                        self.button(
+                            ts.model_use,
+                            Btn::Secondary,
+                            None,
+                            _window,
+                            cx,
                             move |ws, _e, _w, cx| {
                                 let p = path.clone();
                                 let n = name.clone();
@@ -1721,7 +1843,11 @@ impl crate::workspace::Workspace {
                 .gap_0p5()
                 .p_2p5()
                 .rounded_lg()
-                .bg(if msg.role == "user" { c(SURFACE) } else { c(RAISED) })
+                .bg(if msg.role == "user" {
+                    c(SURFACE)
+                } else {
+                    c(RAISED)
+                })
                 .border_1()
                 .border_color(c(HAIRLINE))
                 .child(
@@ -1782,7 +1908,7 @@ mod tests {
         v
     }
 
-   #[test]
+    #[test]
     fn catalog_is_sane() {
         assert!(MODEL_CATALOG.len() >= 5);
         let ids: Vec<_> = MODEL_CATALOG.iter().map(|m| m.id).collect();
@@ -1799,7 +1925,6 @@ mod tests {
         assert!(ids.contains(&"nemotron-3.5-bolt-e4b"));
     }
 
-
     fn ctx_task() -> TaskDetail {
         let mut d = TaskDetail {
             task_id: "RT-T".into(),
@@ -1815,7 +1940,10 @@ mod tests {
         let d = ctx_task();
         let plain = build_system_context(Lang::En, &d, None, None, None);
         let ext = build_system_context_ext(Lang::En, &d, None, None, None, &[], &[]);
-        assert_eq!(plain, ext, "empty advisory slices must reproduce the old prompt");
+        assert_eq!(
+            plain, ext,
+            "empty advisory slices must reproduce the old prompt"
+        );
     }
 
     #[test]
@@ -1823,6 +1951,10 @@ mod tests {
         let d = ctx_task();
         let ev = wb_core::provenance::LabelledEvidence {
             metrics: vec![("revenue".into(), 24.83)],
+            announcement_company: Some(wb_core::model::EntityRef {
+                id: Some("S300806".into()),
+                name: "斯迪克".into(),
+            }),
             ..Default::default()
         };
         let cites = wb_core::provenance::cite(
@@ -1833,6 +1965,7 @@ mod tests {
         let ctx = build_system_context_ext(Lang::En, &d, None, None, None, &cites, &[]);
         assert!(ctx.contains("1652 traces to no evidence"), "got:\n{ctx}");
         assert!(ctx.contains("24.83 <- revenue"), "got:\n{ctx}");
+        assert!(ctx.contains("number owner: 斯迪克"), "got:\n{ctx}");
     }
 
     #[test]
@@ -1853,8 +1986,14 @@ mod tests {
 
     #[test]
     fn tier_matches_6gb_card() {
-        let dev = DeviceProfile { vram_gb: Some(6.0), ram_gb: Some(16.0) };
-        assert_eq!(dev.tier(model_by_id("xuanyuan-6b-chat").unwrap()), Tier::FitsVram);
+        let dev = DeviceProfile {
+            vram_gb: Some(6.0),
+            ram_gb: Some(16.0),
+        };
+        assert_eq!(
+            dev.tier(model_by_id("xuanyuan-6b-chat").unwrap()),
+            Tier::FitsVram
+        );
         assert_eq!(dev.tier(model_by_id("qwen3.5-4b").unwrap()), Tier::FitsVram);
         assert_eq!(dev.tier(model_by_id("lfm3-1.7b").unwrap()), Tier::FitsVram);
         // Bolt E4B's UD-Q4_K_XL is 5.06GB — honest amber on a 6GB card.
@@ -1862,8 +2001,14 @@ mod tests {
             dev.tier(model_by_id("nemotron-3.5-bolt-e4b").unwrap()),
             Tier::PartialOffload
         );
-        let tiny = DeviceProfile { vram_gb: None, ram_gb: Some(8.0) };
-        assert_eq!(tiny.tier(model_by_id("qwen3.5-4b").unwrap()), Tier::PartialOffload);
+        let tiny = DeviceProfile {
+            vram_gb: None,
+            ram_gb: Some(8.0),
+        };
+        assert_eq!(
+            tiny.tier(model_by_id("qwen3.5-4b").unwrap()),
+            Tier::PartialOffload
+        );
     }
 
     #[test]
@@ -1899,7 +2044,10 @@ mod tests {
         std::fs::write(models_dir.join("qwen2.5-7b.Q4_K_M.gguf"), gguf_fixture()).unwrap();
         let findings = deep_scan_at(vec![(tmp.path().to_path_buf(), 4)], 0);
         let engine = findings.engine.expect("engine found in nested dir");
-        assert_eq!(engine.file_name(), Some(std::ffi::OsStr::new("llama-server.exe")));
+        assert_eq!(
+            engine.file_name(),
+            Some(std::ffi::OsStr::new("llama-server.exe"))
+        );
         assert_eq!(findings.models.len(), 1);
         assert_eq!(findings.models[0].name, "qwen2.5-7b.Q4_K_M");
         assert_eq!(findings.models[0].source, ModelSource::Disk);
@@ -1914,13 +2062,18 @@ mod tests {
         std::fs::write(skipped.join("llama-server.exe"), b"stub").unwrap();
         std::fs::write(skipped.join("model.gguf"), b"stub").unwrap();
         let findings = deep_scan(vec![(tmp.path().to_path_buf(), 4)]);
-        assert!(findings.engine.is_none(), "node_modules must not be scanned");
+        assert!(
+            findings.engine.is_none(),
+            "node_modules must not be scanned"
+        );
         assert!(findings.models.is_empty());
         // Depth 0: the engine sits at depth 1 → unreachable.
         let plain = tmp.path().join("bin");
         std::fs::create_dir_all(&plain).unwrap();
         std::fs::write(plain.join("llama-server.exe"), b"stub").unwrap();
-        assert!(deep_scan(vec![(tmp.path().to_path_buf(), 0)]).engine.is_none());
+        assert!(deep_scan(vec![(tmp.path().to_path_buf(), 0)])
+            .engine
+            .is_none());
     }
 
     #[test]
@@ -1953,7 +2106,10 @@ mod tests {
             source: ModelSource::Disk,
         };
         let mut dst = vec![m("/a.gguf", "a")];
-        assert!(merge_discovered(&mut dst, vec![m("/b.gguf", "b"), m("/a.gguf", "a2")]));
+        assert!(merge_discovered(
+            &mut dst,
+            vec![m("/b.gguf", "b"), m("/a.gguf", "a2")]
+        ));
         assert_eq!(dst.len(), 2);
         assert!(!merge_discovered(&mut dst, vec![m("/a.gguf", "a")]));
     }
@@ -1961,7 +2117,11 @@ mod tests {
     #[test]
     fn quick_scan_finds_gguf_outside_catalog() {
         let tmp = tempfile::tempdir().unwrap();
-        std::fs::write(tmp.path().join("custom-finance.Q4_K_M.gguf"), gguf_fixture()).unwrap();
+        std::fs::write(
+            tmp.path().join("custom-finance.Q4_K_M.gguf"),
+            gguf_fixture(),
+        )
+        .unwrap();
         std::fs::write(tmp.path().join("Qwen3.5-4B-Q4_K_M.gguf"), gguf_fixture()).unwrap();
         std::fs::write(tmp.path().join("broken-download.gguf"), b"not a gguf").unwrap();
         let found = quick_scan_local_models_at(tmp.path(), 0);
@@ -1983,7 +2143,10 @@ mod tests {
 
         // Projectors, imatrix, shards, partials are never models.
         assert_eq!(real_model_file_at(&w("mmproj-BF16.gguf", &real), 0), None);
-        assert_eq!(real_model_file_at(&w("imatrix_unsloth.gguf", &real), 0), None);
+        assert_eq!(
+            real_model_file_at(&w("imatrix_unsloth.gguf", &real), 0),
+            None
+        );
         assert_eq!(real_model_file_at(&w("dflash-x-Q8_0.gguf", &real), 0), None);
         assert_eq!(real_model_file_at(&w("model.gguf.part", &real), 0), None);
         assert_eq!(
@@ -2000,13 +2163,19 @@ mod tests {
         assert_eq!(real_model_file_at(&w("fake.gguf", b"stub"), 0), None);
 
         // Size floor: same file rejected under a real floor.
-        assert_eq!(real_model_file_at(&w("tiny.gguf", &real), MIN_MODEL_BYTES), None);
+        assert_eq!(
+            real_model_file_at(&w("tiny.gguf", &real), MIN_MODEL_BYTES),
+            None
+        );
     }
 
     #[test]
     fn deep_scan_roots_are_well_formed() {
         let roots = deep_scan_roots();
-        assert!(!roots.is_empty(), "at least the user profile should be a root");
+        assert!(
+            !roots.is_empty(),
+            "at least the user profile should be a root"
+        );
         assert!(roots.iter().all(|(_, d)| *d > 0 && *d <= 5));
     }
 

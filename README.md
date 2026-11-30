@@ -122,7 +122,7 @@ curl -X POST http://127.0.0.1:8020/__test/emit_webhook -d '{"task_id":"RT-PR-EV-
 
 ```bash
 cd workbench
-cargo test --offline -j 1           # 165 tests; serial build avoids Windows paging-file exhaustion
+cargo test --offline -j 1           # 176 tests; serial build avoids Windows paging-file exhaustion
 
 cargo run -p wb-app -- --selfcheck         # opens the real window, renders 4s, exits 0
 

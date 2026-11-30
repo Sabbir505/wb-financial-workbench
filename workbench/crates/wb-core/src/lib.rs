@@ -17,8 +17,8 @@
 //! - `duplicate`— same-event / restatement detection across briefs (advisory)
 //! - `state`    — task state machine
 
-pub mod audit;
 pub mod analytics;
+pub mod audit;
 pub mod binding;
 pub mod config;
 pub mod diff;
@@ -31,5 +31,6 @@ pub mod provenance;
 pub mod research;
 pub mod state;
 pub mod structural;
+pub mod transmission;
 pub mod vault;
 pub mod webhook;

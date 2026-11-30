@@ -15,7 +15,7 @@ use std::sync::{Arc, Mutex};
 use tiny_http::{Header, Method, Request, Response, Server};
 use wb_core::binding::{facts_from_sources, FactSources};
 use wb_core::guardrail::check_with_facts;
-use wb_core::model::{Evidence, HistoryEntry, TaskDetail, TaskSummary};
+use wb_core::model::{EntityRef, Evidence, HistoryEntry, ResearchArm, TaskDetail, TaskSummary};
 use wb_core::vault::{render_brief_md, Brief, SectionKind, Vault};
 use wb_core::{model::Frontmatter, state::TaskState};
 
@@ -48,6 +48,8 @@ struct TaskRecord {
     evidence: Evidence,
     methodology: Value,
     priority: &'static str,
+    arm: Option<ResearchArm>,
+    announcement_company: Option<EntityRef>,
     /// Set by 修改后通过; served on the explanation endpoint until reset.
     revised_inference: Option<String>,
 }
@@ -126,6 +128,33 @@ fn read_json(dir: &Path, name: &str) -> Result<Value, String> {
     serde_json::from_str(&text).map_err(|e| format!("bad fixture {name}: {e}"))
 }
 
+fn metadata_override(
+    dir: &Path,
+    task_id: &str,
+) -> Result<Option<(ResearchArm, Option<EntityRef>)>, String> {
+    let path = dir.join("transmission_metadata.json");
+    let text = match std::fs::read_to_string(&path) {
+        Ok(text) => text,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(format!("cannot read {}: {e}", path.display())),
+    };
+    let map: Value = serde_json::from_str(&text).map_err(|e| format!("bad metadata override: {e}"))?;
+    let Some(entry) = map.get(task_id) else { return Ok(None) };
+    let arm = match entry.get("arm").and_then(Value::as_str) {
+        Some("direct") => ResearchArm::Direct,
+        Some("transmission") => ResearchArm::Transmission,
+        _ => ResearchArm::Unknown,
+    };
+    let owner = entry.get("announcement_company").and_then(Value::as_str).map(|name| EntityRef {
+        id: entry
+            .get("announcement_company_id")
+            .and_then(Value::as_str)
+            .map(str::to_string),
+        name: name.to_string(),
+    });
+    Ok(Some((arm, owner)))
+}
+
 /// The 修改后通过 target: the real 永冠新材 fixture (S603681) whose v1 inference
 /// carries the model-invented difference "约2460万" (0.312934 − 0.066978 ≈ 0.246亿).
 /// Per the revise sample, the task returns to WAITING_REVIEW for human re-review.
@@ -148,8 +177,25 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
                priority: &'static str,
                explanation: Value,
                report_file: &str,
+               arm: ResearchArm,
+               announcement_company: Option<EntityRef>,
                tasks: &mut BTreeMap<String, TaskRecord>| {
         let tid = detail.task_id.clone();
+        let (arm, announcement_company) = metadata_override(dir, &tid)?.unwrap_or((arm, announcement_company));
+        let announcement_company = announcement_company.or_else(|| {
+            let name = detail
+                .sections
+                .fact
+                .0
+                .first()
+                .and_then(|line| line.split('：').next())
+                .unwrap_or(&detail.object_name)
+                .to_string();
+            Some(EntityRef {
+                id: Some(detail.object_id.clone()),
+                name,
+            })
+        });
         let evidence = if tid == "RT-PR-EV-20261029-1225636931-S300806" {
             let raw = read_json(dir, "audit_evidence.response.json")?;
             serde_json::from_value::<Evidence>(raw).map_err(|e| e.to_string())?
@@ -166,6 +212,8 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
                 evidence,
                 methodology,
                 priority,
+                arm: Some(arm),
+                announcement_company,
                 revised_inference: None,
             },
         );
@@ -176,7 +224,15 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
     let sdic: TaskDetail = serde_json::from_value(read_json(dir, "analysis_task.response.json")?)
         .map_err(|e| e.to_string())?;
     let sdic_expl = read_json(dir, "analysis_explanation.response.json")?;
-    put(sdic, "P1", sdic_expl, "financial_reports.response.json", &mut tasks)?;
+    put(
+        sdic,
+        "P1",
+        sdic_expl,
+        "financial_reports.response.json",
+        ResearchArm::Direct,
+        None,
+        &mut tasks,
+    )?;
 
     // Static WAITING_REVIEW samples without dedicated explanation files.
     for (file, priority, report_file) in [
@@ -186,7 +242,15 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
         let detail: TaskDetail =
             serde_json::from_value(read_json(dir, file)?).map_err(|e| e.to_string())?;
         let expl = synthesize_explanation(&detail, true);
-        put(detail, priority, expl, report_file, &mut tasks)?;
+        put(
+            detail,
+            priority,
+            expl,
+            report_file,
+            ResearchArm::Direct,
+            None,
+            &mut tasks,
+        )?;
     }
     // 永冠新材: the revise sample's target — FAILED at numeric check, re-submitted
     // to human review with the v1 violation ("约2460万") intact.
@@ -196,7 +260,15 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
                 .map_err(|e| e.to_string())?;
         let detail = rework_failed_as_reviewable(detail);
         let expl = synthesize_explanation(&detail, false);
-        put(detail, "P2", expl, "financial_reports.yongguan_failed.json", &mut tasks)?;
+        put(
+            detail,
+            "P2",
+            expl,
+            "financial_reports.yongguan_failed.json",
+            ResearchArm::Direct,
+            None,
+            &mut tasks,
+        )?;
     }
     // Static FAILED sample (stays FAILED → exercises the 409 path).
     {
@@ -204,7 +276,15 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
             serde_json::from_value(read_json(dir, "analysis_task.luxshare_failed.json")?)
                 .map_err(|e| e.to_string())?;
         let expl = read_json(dir, "analysis_explanation.luxshare_failed.json")?;
-        put(detail, "P3", expl, "financial_reports.luxshare_failed.json", &mut tasks)?;
+        put(
+            detail,
+            "P3",
+            expl,
+            "financial_reports.luxshare_failed.json",
+            ResearchArm::Direct,
+            None,
+            &mut tasks,
+        )?;
     }
     // Terminal, sectionless samples (supervisor spec §2.4c replay scenarios):
     // WAITING_DATA = context missing key data, IGNORED = routine/non-target event.
@@ -227,6 +307,8 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
                 evidence: Evidence::default(),
                 methodology,
                 priority,
+                arm: None,
+                announcement_company: None,
                 revised_inference: None,
             },
         );
@@ -287,7 +369,9 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
         .collect();
 
     for (tid, rec) in tasks.iter_mut() {
-        let Some(path) = vault.find_brief_path(tid) else { continue };
+        let Some(path) = vault.find_brief_path(tid) else {
+            continue;
+        };
         let brief = wb_core::vault::parse_brief(&path)
             .map_err(|e| format!("invalid canonical brief {tid}: {e}"))?;
         // Only review-owned fields come from the canonical brief. FACT and
@@ -303,7 +387,10 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
             .unwrap_or_default();
         rec.detail.status = status_from_frontmatter(&brief.frontmatter.status);
         rec.detail.brief_version = Some(preserved_version_count(&vault, tid) + 1);
-        rec.detail.brief_path = Some(format!("research/{}/{tid}.md", rec.detail.created_at.get(..7).unwrap_or("1970-01")));
+        rec.detail.brief_path = Some(format!(
+            "research/{}/{tid}.md",
+            rec.detail.created_at.get(..7).unwrap_or("1970-01")
+        ));
     }
 
     Ok(State {
@@ -378,7 +465,19 @@ fn has_brief(rec: &TaskRecord) -> bool {
 
 fn render_task_brief(rec: &TaskRecord) -> String {
     let d = &rec.detail;
-    let title = format!("{} {} 财报研究简报", d.object_name, d.period);
+    let title = if rec.arm == Some(ResearchArm::Transmission) {
+        let owner = rec
+            .announcement_company
+            .as_ref()
+            .map(|c| c.name.as_str())
+            .unwrap_or("未知来源公司");
+        format!(
+            "{} {} 传导观察简报（传导自：{owner}）",
+            d.object_name, d.period
+        )
+    } else {
+        format!("{} {} 财报研究简报", d.object_name, d.period)
+    };
     render_brief_md(&frontmatter_of(rec), &title, &d.sections)
 }
 
@@ -439,7 +538,9 @@ fn evidence_from_report(dir: &Path, file: &str) -> Result<Evidence, String> {
         .unwrap_or_default()
         .to_string();
     if excerpt.trim().is_empty() {
-        return Err(format!("evidence fixture {file} has an empty content_excerpt"));
+        return Err(format!(
+            "evidence fixture {file} has an empty content_excerpt"
+        ));
     }
     Ok(Evidence {
         event_id: report
@@ -715,9 +816,15 @@ fn handle(state: &Arc<Mutex<State>>, mut request: Request) {
             let mut s = state.lock().unwrap();
             let vault = Vault::new(s.vault_root.clone());
             for (tid, md) in &s.initial_briefs {
-                let Some(path) = vault.find_brief_path(tid) else { continue };
+                let Some(path) = vault.find_brief_path(tid) else {
+                    continue;
+                };
                 if let Err(e) = vault.write_brief_path(&path, md) {
-                    json_response(request, 500, json!({"ok": false, "message": format!("vault reset failed: {e}")}));
+                    json_response(
+                        request,
+                        500,
+                        json!({"ok": false, "message": format!("vault reset failed: {e}")}),
+                    );
                     return;
                 }
                 for version in 1..=1000 {
@@ -726,7 +833,11 @@ fn handle(state: &Arc<Mutex<State>>, mut request: Request) {
                         break;
                     }
                     if let Err(e) = std::fs::remove_file(&backup) {
-                        json_response(request, 500, json!({"ok": false, "message": format!("backup reset failed: {e}")}));
+                        json_response(
+                            request,
+                            500,
+                            json!({"ok": false, "message": format!("backup reset failed: {e}")}),
+                        );
                         return;
                     }
                 }
@@ -866,6 +977,8 @@ fn build_context(rec: &TaskRecord) -> Value {
             "exchange": "SZ",
             "sector": "功能涂层材料（锚）"
         },
+        "arm": rec.arm,
+        "announcement_company": rec.announcement_company.clone(),
         "metrics": serde_json::to_value(&d.sections.calculation).unwrap(),
         "unit": "亿元",
         "_comment": "ContextBundle 为固化快照：简报生成后不可变，任何复核/回放都还原同一份证据"
@@ -912,7 +1025,11 @@ fn submit_review(state: &Arc<Mutex<State>>, args: &Value) -> Result<Value, Value
     let idem = (tid.clone(), key.clone());
     if let Some(stored) = s.idempotency.get(&idem) {
         if stored.request != *args {
-            let status = s.tasks.get(&tid).map(|r| r.detail.status.clone()).unwrap_or_default();
+            let status = s
+                .tasks
+                .get(&tid)
+                .map(|r| r.detail.status.clone())
+                .unwrap_or_default();
             return Err(json!({
                 "ok": false, "error": "conflict", "status": 409,
                 "message": "同一 idempotency_key 对应的请求内容不一致",
@@ -946,7 +1063,10 @@ fn submit_review(state: &Arc<Mutex<State>>, args: &Value) -> Result<Value, Value
                 "message": "修改后通过需要非空 revised_sections.inference 修改稿"
             }));
         }
-        if inference.lines().any(|line| line.trim_start().starts_with("## ")) {
+        if inference
+            .lines()
+            .any(|line| line.trim_start().starts_with("## "))
+        {
             return Err(json!({
                 "ok": false, "error": "bad_request", "status": 400,
                 "message": "修改稿不能包含固定简报节标题"
@@ -1090,7 +1210,12 @@ fn persist_review(
     let original = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
     let brief = wb_core::vault::parse_brief(&path).map_err(|e| e.to_string())?;
     let mut fm = brief.frontmatter.clone();
-    fm.status = if verdict == "驳回" { "已驳回" } else { "已通过" }.into();
+    fm.status = if verdict == "驳回" {
+        "已驳回"
+    } else {
+        "已通过"
+    }
+    .into();
     fm.reviewer = reviewer.into();
     fm.review_comment = comment.into();
     let mut sections = sections_from_brief(&brief);
@@ -1101,7 +1226,9 @@ fn persist_review(
             return Err(format!("missing preserved v{old_version} for {task_id}"));
         }
         if !backup.exists() {
-            vault.write_brief_path(&backup, &original).map_err(|e| e.to_string())?;
+            vault
+                .write_brief_path(&backup, &original)
+                .map_err(|e| e.to_string())?;
         }
         sections.inference = revised_inference.unwrap_or_default().to_string();
         sections.check = format!(
@@ -1110,7 +1237,9 @@ fn persist_review(
     }
 
     let md = render_brief_md(&fm, &brief.title, &sections);
-    vault.write_brief_path(&path, &md).map_err(|e| e.to_string())?;
+    vault
+        .write_brief_path(&path, &md)
+        .map_err(|e| e.to_string())?;
     let _ = reviewed_at;
     Ok(())
 }

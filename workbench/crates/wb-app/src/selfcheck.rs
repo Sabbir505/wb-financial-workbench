@@ -76,6 +76,15 @@ pub async fn drive_review_loop(handle: WindowHandle<Workspace>, cx: &mut AsyncAp
             let g = ws.guardrail.as_ref().expect("guardrail computed on open");
             assert!(!g.ok(), "1652万 must be flagged in the app");
             assert_eq!(g.violation_tokens(), vec!["1652"]);
+            let metadata = ws
+                .metadata_report
+                .as_ref()
+                .expect("metadata computed on open");
+            assert_eq!(
+                metadata.verdict,
+                wb_core::transmission::MetadataVerdict::DirectConsistent
+            );
+            assert_eq!(metadata.number_owner.as_deref(), Some("斯迪克"));
             // Vault brief reachable for the same task (F1/F2).
             assert!(ws.vault.read_brief(SDIC).is_some(), "brief in vault");
         })
@@ -112,6 +121,15 @@ pub async fn drive_review_loop(handle: WindowHandle<Workspace>, cx: &mut AsyncAp
             assert!(
                 quoted.iter().any(|q| q.contains("元")),
                 "a traced number should quote the announcement, got {quoted:?}"
+            );
+            assert!(
+                ws.citations
+                    .iter()
+                    .filter_map(|c| c.source.as_ref())
+                    .all(|src| {
+                        src.owner.as_ref().map(|c| c.name.as_str()) == Some("斯迪克")
+                    }),
+                "every traced number must name the announcement company as owner"
             );
             // Duplicate detection ran (the vault holds several briefs).
             // 斯迪克 is unique, so it must not report a false duplicate.

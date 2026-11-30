@@ -187,7 +187,6 @@ pub struct TaskDetail {
     pub fail_reason: Option<String>,
 }
 
-
 /// Deserialize an explicitly-`null` field as its default. Used where the wire
 /// contract permits null for a value the Rust type cannot represent as null.
 fn null_to_default<'de, D, T>(d: D) -> Result<T, D::Error>
@@ -228,6 +227,25 @@ pub struct Company {
     pub sector: String,
 }
 
+/// Lightweight company identity for metadata that may not carry a full profile.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EntityRef {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub name: String,
+}
+
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ResearchArm {
+    Direct,
+    Transmission,
+    #[default]
+    #[serde(other)]
+    Unknown,
+}
+
 /// Frozen context snapshot (MCP `get_context`).
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct ContextBundle {
@@ -240,6 +258,12 @@ pub struct ContextBundle {
     pub announcement: Announcement,
     #[serde(default)]
     pub company: Company,
+    /// Direct versus transmission research arm. Missing means unknown.
+    #[serde(default)]
+    pub arm: Option<ResearchArm>,
+    /// Company that owns the announcement and its figures.
+    #[serde(default)]
+    pub announcement_company: Option<EntityRef>,
     #[serde(default)]
     pub metrics: CalcValues,
     /// Unit of the amount metrics (`亿元`, `万元`, `元`). Empty means the

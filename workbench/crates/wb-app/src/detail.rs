@@ -5,11 +5,12 @@ use crate::i18n::{self, Lang};
 use crate::theme::*;
 use crate::workspace::{review_idempotency_key, Btn, Workspace};
 use gpui::{div, prelude::*, px, ClickEvent, Context, Hsla, Styled, Window};
-use wb_core::diff::{diff_lines, DiffOp};
-use wb_core::vault::SectionKind;
 use wb_core::binding::BindingVerdict;
+use wb_core::diff::{diff_lines, DiffOp};
 use wb_core::guardrail::{Guardrail, NumSpan};
 use wb_core::model::Verdict;
+use wb_core::transmission::MetadataVerdict;
+use wb_core::vault::SectionKind;
 
 impl Workspace {
     // ---------------------------------------------------------------- header
@@ -82,8 +83,9 @@ impl Workspace {
                             ),
                             status_tone(&detail.status),
                         ))
+                        .child(self.metadata_badge())
                         .child(self.cutoff_badge(&detail.data_cutoff, &detail.source_version)),
-                )
+                ),
         );
 
         // Review actions (F5) — only for reviewable tasks.
@@ -149,6 +151,7 @@ impl Workspace {
                 .child(self.section_fact(&sections.fact.0))
                 .child(self.section_calculation(sections))
                 .child(self.section_structural(cx))
+                .child(self.section_metadata())
                 .child(self.section_provenance())
                 .child(self.section_summary())
                 .child(self.section_inference(&sections.inference, &self.guardrail, cx))
@@ -171,7 +174,11 @@ impl Workspace {
                         ts.evidence_toggle
                     },
                     Btn::Ghost,
-                    if self.show_evidence { Some("\u{E738}") } else { None },
+                    if self.show_evidence {
+                        Some("\u{E738}")
+                    } else {
+                        None
+                    },
                     window,
                     cx,
                     |ws, _e, _w, cx| {
@@ -201,7 +208,11 @@ impl Workspace {
                 .child(self.button(
                     ts.meta_toggle,
                     Btn::Ghost,
-                    Some(if self.show_meta { "\u{E70E}" } else { "\u{E70D}" }),
+                    Some(if self.show_meta {
+                        "\u{E70E}"
+                    } else {
+                        "\u{E70D}"
+                    }),
                     window,
                     cx,
                     |ws, _e, _w, cx| {
@@ -275,7 +286,11 @@ impl Workspace {
                 .child(self.button(
                     ts.history_title,
                     Btn::Ghost,
-                    Some(if self.show_history { "\u{E70E}" } else { "\u{E70D}" }),
+                    Some(if self.show_history {
+                        "\u{E70E}"
+                    } else {
+                        "\u{E70D}"
+                    }),
                     window,
                     cx,
                     |ws, _e, _w, cx| {
@@ -301,19 +316,26 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> gpui::Div {
         let ts = i18n::strings(self.lang);
-        let close = self.button("", Btn::Ghost, Some("\u{E8BB}"), window, cx, |ws, _e, _w, cx| {
-            ws.selected_task = None;
-            ws.detail = None;
-            ws.context = None;
-            ws.evidence = None;
-            ws.methodology = None;
-            ws.guardrail = None;
-            ws.structural = None;
-            ws.show_evidence = false;
-            ws.hovered_violation = None;
-            ws.detail_expanded = false;
-            cx.notify();
-        });
+        let close = self.button(
+            "",
+            Btn::Ghost,
+            Some("\u{E8BB}"),
+            window,
+            cx,
+            |ws, _e, _w, cx| {
+                ws.selected_task = None;
+                ws.detail = None;
+                ws.context = None;
+                ws.evidence = None;
+                ws.methodology = None;
+                ws.guardrail = None;
+                ws.structural = None;
+                ws.show_evidence = false;
+                ws.hovered_violation = None;
+                ws.detail_expanded = false;
+                cx.notify();
+            },
+        );
 
         // Grows to fill everything right of the list (grow-last arrangement).
         let panel = div()
@@ -349,7 +371,10 @@ impl Workspace {
             );
         };
 
-        let title = format!("{} {}{}", detail.object_name, detail.period, ts.brief_suffix);
+        let title = format!(
+            "{} {}{}",
+            detail.object_name, detail.period, ts.brief_suffix
+        );
         let version = detail.brief_version.unwrap_or(1);
 
         let mut body = div()
@@ -397,6 +422,7 @@ impl Workspace {
                     ),
                     status_tone(&detail.status),
                 ))
+                .child(self.metadata_badge())
                 .child(self.cutoff_badge(&detail.data_cutoff, &detail.source_version)),
         );
         // Verdict actions (F5) — same handlers as the full view.
@@ -461,6 +487,7 @@ impl Workspace {
                 .child(self.section_fact(&sections.fact.0))
                 .child(self.section_calculation(sections))
                 .child(self.section_structural(cx))
+                .child(self.section_metadata())
                 .child(self.section_provenance())
                 .child(self.section_summary())
                 .child(self.section_inference(&sections.inference, &self.guardrail, cx))
@@ -469,19 +496,17 @@ impl Workspace {
         );
 
         // Evidence drill-down and state history live in the full page.
-        body = body.child(
-            div().flex().flex_row().pt_1().child(self.button(
-                ts.expand_full,
-                Btn::Ghost,
-                Some("\u{E8A7}"),
-                window,
-                cx,
-                |ws, _e, _w, cx| {
-                    ws.detail_expanded = true;
-                    cx.notify();
-                },
-            )),
-        );
+        body = body.child(div().flex().flex_row().pt_1().child(self.button(
+            ts.expand_full,
+            Btn::Ghost,
+            Some("\u{E8A7}"),
+            window,
+            cx,
+            |ws, _e, _w, cx| {
+                ws.detail_expanded = true;
+                cx.notify();
+            },
+        )));
 
         panel.child(body)
     }
@@ -532,7 +557,12 @@ impl Workspace {
                 .flex_1()
                 .min_w_0()
                 .text_size(px(11.0))
-                .child(div().min_w(px(92.0)).text_color(c(FG3)).child(k.to_string()))
+                .child(
+                    div()
+                        .min_w(px(92.0))
+                        .text_color(c(FG3))
+                        .child(k.to_string()),
+                )
                 .child(
                     div()
                         .flex_1()
@@ -584,6 +614,77 @@ impl Workspace {
                         .child(label.to_string()),
                 ),
         )
+    }
+
+    fn metadata_status(&self) -> (&'static str, BadgeTone) {
+        let ts = i18n::strings(self.lang);
+        match self.metadata_report.as_ref().map(|r| r.verdict) {
+            Some(MetadataVerdict::DirectConsistent) => (ts.meta_direct_ok, BadgeTone::Green),
+            Some(MetadataVerdict::TransmissionDisclosed) => {
+                (ts.meta_transmission_ok, BadgeTone::Cyan)
+            }
+            Some(MetadataVerdict::TransmissionOpaque) => {
+                (ts.meta_transmission_opaque, BadgeTone::Amber)
+            }
+            Some(MetadataVerdict::MetadataConflict) => (ts.meta_conflict, BadgeTone::Red),
+            _ => (ts.meta_unknown, BadgeTone::Neutral),
+        }
+    }
+
+    fn metadata_badge(&self) -> Badge {
+        let (label, tone) = self.metadata_status();
+        Badge::new(label, tone)
+    }
+
+    fn section_metadata(&self) -> gpui::Div {
+        let ts = i18n::strings(self.lang);
+        let (_, tone) = self.metadata_status();
+        let report = self.metadata_report.as_ref();
+        let subject = report
+            .and_then(|r| r.research_subject.as_deref())
+            .unwrap_or("—");
+        let owner = report
+            .and_then(|r| r.number_owner.as_deref())
+            .unwrap_or("—");
+        let mut sec = self.section_frame(ts.meta_company_section, tone.fg());
+        sec = sec
+            .child(
+                div()
+                    .text_size(px(11.0))
+                    .text_color(c(FG3))
+                    .child(ts.meta_company_hint),
+            )
+            .child(self.metadata_badge())
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .gap_2()
+                    .text_size(px(T12))
+                    .child(div().w(px(96.0)).text_color(c(FG3)).child(ts.meta_subject))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .truncate()
+                            .child(subject.to_string()),
+                    ),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .gap_2()
+                    .text_size(px(T12))
+                    .child(
+                        div()
+                            .w(px(96.0))
+                            .text_color(c(FG3))
+                            .child(ts.meta_number_owner),
+                    )
+                    .child(div().flex_1().min_w_0().truncate().child(owner.to_string())),
+            );
+        sec
     }
 
     fn section_fact(&self, facts: &[String]) -> gpui::Div {
@@ -707,7 +808,9 @@ impl Workspace {
                         .child(ts.guard_ok.to_string()),
                 );
             } else {
-                let prefix_full = ts.guard_fail.replacen("{}", &g.violations.len().to_string(), 1);
+                let prefix_full = ts
+                    .guard_fail
+                    .replacen("{}", &g.violations.len().to_string(), 1);
                 let prefix = prefix_full.strip_suffix("{}").unwrap_or(&prefix_full);
                 line = line.child(
                     div()
@@ -775,13 +878,7 @@ impl Workspace {
                         .items_center()
                         .gap_1p5()
                         .py_0p5()
-                        .child(
-                            div()
-                                .w(px(6.0))
-                                .h(px(6.0))
-                                .rounded_full()
-                                .bg(c(AMBER)),
-                        )
+                        .child(div().w(px(6.0)).h(px(6.0)).rounded_full().bg(c(AMBER)))
                         .child(
                             div()
                                 .flex_1()
@@ -919,9 +1016,11 @@ impl Workspace {
                             Lang::Zh => v.hint.clone(),
                         }),
                 );
-            } else if let Some(b) = g.bindings.iter().find(|b| {
-                b.start == idx && matches!(b.verdict, BindingVerdict::Mismatch { .. })
-            }) {
+            } else if let Some(b) = g
+                .bindings
+                .iter()
+                .find(|b| b.start == idx && matches!(b.verdict, BindingVerdict::Mismatch { .. }))
+            {
                 sec = sec.child(
                     div()
                         .px_2()
@@ -960,9 +1059,11 @@ impl Workspace {
             (c(RED), c(RED))
         };
         let headline = if report.ok() {
-            ts.struct_ok.replacen("{}", &report.checked.len().to_string(), 1)
+            ts.struct_ok
+                .replacen("{}", &report.checked.len().to_string(), 1)
         } else {
-            ts.struct_fail.replacen("{}", &report.violations.len().to_string(), 1)
+            ts.struct_fail
+                .replacen("{}", &report.violations.len().to_string(), 1)
         };
         sec = sec.child(
             div()
@@ -972,12 +1073,7 @@ impl Workspace {
                 .gap_1p5()
                 .py_0p5()
                 .child(div().w(px(6.0)).h(px(6.0)).rounded_full().bg(dot))
-                .child(
-                    div()
-                        .text_size(px(T12))
-                        .text_color(fg)
-                        .child(headline),
-                ),
+                .child(div().text_size(px(T12)).text_color(fg).child(headline)),
         );
         for v in &report.violations {
             sec = sec.child(
@@ -1025,10 +1121,26 @@ impl Workspace {
                         wb_core::provenance::SourceKind::Calc => ts.prov_from_calc,
                         wb_core::provenance::SourceKind::Excerpt => ts.prov_from_excerpt,
                     };
+                    let owner = src
+                        .owner
+                        .as_ref()
+                        .map(|c| c.name.as_str())
+                        .filter(|name| !name.trim().is_empty())
+                        .unwrap_or(ts.prov_company_unknown);
                     let body = if src.quote.is_empty() {
-                        format!("{} · {} = {}", kind, src.key, fmt_num(src.evidence))
+                        format!(
+                            "{} · {} = {} · {} {}",
+                            kind,
+                            src.key,
+                            fmt_num(src.evidence),
+                            ts.meta_number_owner,
+                            owner
+                        )
                     } else {
-                        format!("{} · {} · {}", kind, src.key, src.quote)
+                        format!(
+                            "{} · {} {} · {}",
+                            kind, ts.meta_number_owner, owner, src.quote
+                        )
                     };
                     (ts.prov_traced, c(GREEN), body)
                 }
@@ -1122,16 +1234,11 @@ impl Workspace {
                                 }),
                         ),
                 )
-                .child(
-                    div()
-                        .text_size(px(11.0))
-                        .text_color(c(DIM))
-                        .child(format!(
-                            "{} · {}",
-                            wb_core::duplicate::describe(d),
-                            d.other_task_id
-                        )),
-                );
+                .child(div().text_size(px(11.0)).text_color(c(DIM)).child(format!(
+                    "{} · {}",
+                    wb_core::duplicate::describe(d),
+                    d.other_task_id
+                )));
             if conflicts {
                 row = row.bg(c(RED_BG)).px_1().rounded_sm();
             }
@@ -1182,7 +1289,10 @@ impl Workspace {
             for d in &sum.calc_deltas {
                 let before = d.before.map(fmt_num).unwrap_or_else(|| "—".into());
                 let after = d.after.map(fmt_num).unwrap_or_else(|| "—".into());
-                body.push_str(&format!("{}{}: {} → {}\n", ts.sum_figures, d.key, before, after));
+                body.push_str(&format!(
+                    "{}{}: {} → {}\n",
+                    ts.sum_figures, d.key, before, after
+                ));
             }
             sec = sec.child(
                 div()
@@ -1420,7 +1530,8 @@ impl Workspace {
                 el = if selected {
                     el.bg(c(ACCENT_DIM)).text_color(c(ACCENT))
                 } else {
-                    el.text_color(c(FG2)).hover(|s| s.bg(c(RAISED)).text_color(c(FG)))
+                    el.text_color(c(FG2))
+                        .hover(|s| s.bg(c(RAISED)).text_color(c(FG)))
                 };
                 el.child(div().w(px(6.0)).h(px(6.0)).rounded_full().bg(dot))
                     .child(match v {
@@ -1651,10 +1762,17 @@ impl Workspace {
             return div();
         };
         let fm = &brief.frontmatter;
-        let close = self.button("", Btn::Ghost, Some("\u{E8BB}"), window, cx, |ws, _e, _w, cx| {
-            ws.library_reader = None;
-            cx.notify();
-        });
+        let close = self.button(
+            "",
+            Btn::Ghost,
+            Some("\u{E8BB}"),
+            window,
+            cx,
+            |ws, _e, _w, cx| {
+                ws.library_reader = None;
+                cx.notify();
+            },
+        );
 
         // Grows to fill everything right of the list.
         let panel = div()
@@ -1763,25 +1881,23 @@ impl Workspace {
                 .child(brief.path.display().to_string()),
         );
 
-        body = body.child(
-            div().flex().flex_row().pt_1().child(self.button(
-                ts.reader_open_review,
-                Btn::Primary,
-                None,
-                window,
-                cx,
-                |ws, _e, _w, cx| {
-                    let tid = ws
-                        .library_reader
-                        .as_ref()
-                        .map(|b| b.frontmatter.task_id.clone())
-                        .unwrap_or_default();
-                    ws.library_reader = None;
-                    ws.view = crate::workspace::ViewKind::Inbox;
-                    ws.open_task(&tid, cx);
-                },
-            )),
-        );
+        body = body.child(div().flex().flex_row().pt_1().child(self.button(
+            ts.reader_open_review,
+            Btn::Primary,
+            None,
+            window,
+            cx,
+            |ws, _e, _w, cx| {
+                let tid = ws
+                    .library_reader
+                    .as_ref()
+                    .map(|b| b.frontmatter.task_id.clone())
+                    .unwrap_or_default();
+                ws.library_reader = None;
+                ws.view = crate::workspace::ViewKind::Inbox;
+                ws.open_task(&tid, cx);
+            },
+        )));
 
         panel.child(body)
     }
