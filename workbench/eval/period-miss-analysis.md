@@ -32,3 +32,19 @@ be checked against a changed period. They are documented as threats to validity.
 The four artifacts show that the mutant generator can edit a Q3 token that is
 not the cue the checker ultimately uses; those rows are not evidence of checker
 failure.
+
+## Contract/export limitation — recorded 2026-11-30
+
+The supervisor defines `facts.period` as the reporting period: `2026M9` for
+nine-month cumulative figures or 2026 Q3 for single-quarter figures. The task's
+`period: 2026Q4` is only the processing label and must not be compared with
+`facts.period` (`report(2)/report/ANSWERS_EN.md:63-78`).
+
+A recursive key audit of all 66 frozen JSON files in
+`report(2)/report/evidence/` found zero `period` keys. The contract describes the
+field, but the supplied export does not populate it. This is an upstream data
+limitation, not evidence that the supervisor's period definition is wrong. The
+workbench retains clause-level period cues where present and abstains where the
+matched fact has no usable period. Adding explicit per-fact periods upstream is
+the only direct way to remove the four checker gaps; until then, 9/17 is the
+measured period-mutant coverage for this export.
