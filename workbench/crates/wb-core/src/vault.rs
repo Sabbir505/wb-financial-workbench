@@ -2,8 +2,11 @@
 //! — 13 frontmatter fields + four fixed body sections
 //! (事实 FACT / 计算 CALCULATION / 推断 INFERENCE / 校验 CHECK).
 
-use crate::model::{BriefSections, Frontmatter};
-use std::path::{Path, PathBuf};
+use crate::model::{BriefSections, CalcValues, Frontmatter};
+use serde_json::Value;
+use std::io::Write;
+use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SectionKind {
@@ -44,22 +47,35 @@ impl Brief {
         self.sections.iter().find(|s| s.kind == kind)
     }
 
-    /// Guardrail input from the CALCULATION section (deterministic tool output).
-    pub fn calc_values(&self) -> BTreeMapOwned {
-        let sec = self.section(SectionKind::Calculation);
-        let mut out = BTreeMapOwned::default();
-        if let Some(sec) = sec {
+    /// Full CALCULATION map, preserving numbers, booleans and strings.
+    pub fn calc_values_raw(&self) -> CalcValues {
+        let mut out = CalcValues::default();
+        if let Some(sec) = self.section(SectionKind::Calculation) {
             for line in sec.body.lines() {
-                if let Some((k, v)) = line.split_once('=') {
-                    let key = k.trim().trim_start_matches("- ").trim().to_string();
-                    let raw = v.trim();
-                    if let Ok(n) = raw.replace(',', "").parse::<f64>() {
-                        out.insert(key, n);
-                    }
-                }
+                let Some((k, v)) = line.split_once('=') else { continue };
+                let key = k.trim().trim_start_matches("- ").trim().to_string();
+                let raw = v.trim();
+                let value = match raw.replace(',', "").parse::<f64>() {
+                    Ok(n) => Value::from(n),
+                    Err(_) => match raw {
+                        "true" => Value::Bool(true),
+                        "false" => Value::Bool(false),
+                        other => Value::String(other.to_string()),
+                    },
+                };
+                out.0.insert(key, value);
             }
         }
         out
+    }
+
+    /// Numeric guardrail/structural input from the CALCULATION section.
+    pub fn calc_values(&self) -> BTreeMapOwned {
+        self.calc_values_raw()
+            .0
+            .into_iter()
+            .filter_map(|(k, v)| v.as_f64().map(|n| (k, n)))
+            .collect()
     }
 
     pub fn full_text(&self) -> String {
@@ -106,21 +122,66 @@ impl Vault {
         task_id: &str,
         created_at: &str,
     ) -> std::io::Result<PathBuf> {
-        let path = self.brief_path(task_id, created_at);
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent)?;
+        if !valid_task_id(task_id) {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "task_id must be one normal filename component",
+            ));
         }
-        std::fs::write(&path, brief_md)?;
+        let ym = created_at.get(..7).unwrap_or("");
+        let bytes = ym.as_bytes();
+        if bytes.len() != 7
+            || !bytes[..4].iter().all(u8::is_ascii_digit)
+            || bytes[4] != b'-'
+            || !bytes[5..].iter().all(u8::is_ascii_digit)
+        {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "created_at must begin with YYYY-MM",
+            ));
+        }
+        let path = self.brief_path(task_id, created_at);
+        atomic_write(&path, brief_md)?;
         Ok(path)
     }
 
     pub fn write_brief_at(&self, rel: &str, content: &str) -> std::io::Result<PathBuf> {
-        let path = self.root.join(rel);
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent)?;
+        let candidate = Path::new(rel);
+        if candidate.is_absolute()
+            || candidate.components().any(|c| !matches!(c, Component::Normal(_)))
+            || candidate.extension().and_then(|e| e.to_str()) != Some("md")
+        {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "brief path must contain only normal directories and a .md filename",
+            ));
         }
-        std::fs::write(&path, content)?;
+        let path = self.root.join(candidate);
+        atomic_write(&path, content)?;
         Ok(path)
+    }
+
+    /// Atomically replace a brief at an already located path, while enforcing
+    /// that the destination remains inside this vault.
+    pub fn write_brief_path(&self, path: &Path, content: &str) -> std::io::Result<()> {
+        if !path.is_absolute() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "brief path must be absolute",
+            ));
+        }
+        let root = self.root.canonicalize()?;
+        let parent = path.parent().ok_or_else(|| {
+            std::io::Error::new(std::io::ErrorKind::InvalidInput, "brief path has no parent")
+        })?;
+        std::fs::create_dir_all(parent)?;
+        if !parent.canonicalize()?.starts_with(&root) {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "brief path escapes the vault",
+            ));
+        }
+        atomic_write(path, content)
     }
 
     /// Locate a brief by task_id anywhere under the vault root.
@@ -163,8 +224,10 @@ impl Vault {
     pub fn list_briefs(&self) -> Vec<Brief> {
         let mut out = Vec::new();
         walk_md(&self.root, &mut |p| {
-            if let Ok(b) = parse_brief(p) {
-                out.push(b);
+            if !is_preserved_version(p) {
+                if let Ok(b) = parse_brief(p) {
+                    out.push(b);
+                }
             }
         });
         out.sort_by_key(|b| std::cmp::Reverse(b.frontmatter.created_at.clone()));
@@ -189,6 +252,52 @@ impl Vault {
         hits.sort_by_key(|h| std::cmp::Reverse(h.1));
         hits
     }
+}
+
+fn valid_task_id(task_id: &str) -> bool {
+    !task_id.is_empty()
+        && task_id != "."
+        && task_id != ".."
+        && Path::new(task_id).components().count() == 1
+        && matches!(Path::new(task_id).components().next(), Some(Component::Normal(_)))
+}
+
+fn is_preserved_version(path: &Path) -> bool {
+    path.file_stem()
+        .and_then(|s| s.to_str())
+        .map(|stem| {
+            stem.rsplit_once(".v")
+                .map(|(_, n)| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
+                .unwrap_or(false)
+        })
+        .unwrap_or(false)
+}
+
+static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
+
+fn atomic_write(path: &Path, content: &str) -> std::io::Result<()> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("brief");
+    for _ in 0..100 {
+        let seq = TEMP_COUNTER.fetch_add(1, Ordering::Relaxed);
+        let tmp = path.with_file_name(format!(".{name}.{}.{seq}.tmp", std::process::id()));
+        match std::fs::OpenOptions::new().write(true).create_new(true).open(&tmp) {
+            Ok(mut f) => {
+                f.write_all(content.as_bytes())?;
+                f.sync_all()?;
+                drop(f);
+                return std::fs::rename(&tmp, path);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e),
+        }
+    }
+    Err(std::io::Error::new(
+        std::io::ErrorKind::AlreadyExists,
+        "could not create a unique temporary brief file",
+    ))
 }
 
 fn count_occurrences(hay: &str, needle: &str) -> usize {
@@ -249,17 +358,25 @@ pub fn parse_brief_str(text: &str, path: &Path) -> Result<Brief, String> {
             continue;
         }
         if let Some(h2) = line.strip_prefix("## ") {
-            if let Some(kind) = current_kind.take() {
-                sections.push(Section {
-                    kind,
-                    heading: current_heading.clone(),
-                    body: current_body.trim().to_string(),
-                });
-            }
             let heading = h2.trim().to_string();
-            current_kind = classify_heading(&heading);
-            current_heading = heading;
-            current_body.clear();
+            if let Some(kind) = classify_heading(&heading) {
+                if let Some(previous) = current_kind.take() {
+                    sections.push(Section {
+                        kind: previous,
+                        heading: current_heading.clone(),
+                        body: current_body.trim().to_string(),
+                    });
+                }
+                current_kind = Some(kind);
+                current_heading = heading;
+                current_body.clear();
+            } else if current_kind.is_some() {
+                // Unknown subheadings belong to the current fixed section. The
+                // old parser discarded everything after them, which could hide
+                // numeric claims from the guardrail.
+                current_body.push_str(line);
+                current_body.push('\n');
+            }
             continue;
         }
         if current_kind.is_some() {
@@ -307,7 +424,7 @@ pub fn parse_frontmatter(yaml: &str) -> Frontmatter {
         let key = k.trim();
         let mut val = v.trim().to_string();
         if val.starts_with('"') && val.ends_with('"') && val.len() >= 2 {
-            val = val[1..val.len() - 1].to_string();
+            val = decode_yaml_scalar(&val[1..val.len() - 1]);
         }
         match key {
             "task_id" => fm.task_id = val,
@@ -329,25 +446,59 @@ pub fn parse_frontmatter(yaml: &str) -> Frontmatter {
     fm
 }
 
+fn yaml_scalar(value: &str) -> String {
+    let escaped = value
+        .replace('\\', "\\\\")
+        .replace('"', "\\\"")
+        .replace('\r', "\\r")
+        .replace('\n', "\\n");
+    format!("\"{escaped}\"")
+}
+
+fn decode_yaml_scalar(value: &str) -> String {
+    let mut out = String::new();
+    let mut chars = value.chars();
+    while let Some(c) = chars.next() {
+        if c != '\\' {
+            out.push(c);
+            continue;
+        }
+        match chars.next() {
+            Some('n') => out.push('\n'),
+            Some('r') => out.push('\r'),
+            Some('t') => out.push('\t'),
+            Some('"') => out.push('"'),
+            Some('\\') => out.push('\\'),
+            Some(other) => {
+                out.push('\\');
+                out.push(other);
+            }
+            None => out.push('\\'),
+        }
+    }
+    out
+}
+
 /// Serialize a brief back to the I2 file format (used when applying 修改后通过).
 pub fn render_brief_md(fm: &Frontmatter, title: &str, sections: &BriefSections) -> String {
     let mut out = String::new();
     out.push_str("---\n");
-    out.push_str(&format!("task_id: {}\n", fm.task_id));
-    out.push_str(&format!("trace_id: {}\n", fm.trace_id));
-    out.push_str(&format!("event_ref: {}\n", fm.event_ref));
-    out.push_str(&format!("object_id: {}\n", fm.object_id));
-    out.push_str(&format!("object_version: \"{}\"\n", fm.object_version));
-    out.push_str(&format!("period: {}\n", fm.period));
-    out.push_str(&format!("workflow_version: {}\n", fm.workflow_version));
-    out.push_str(&format!("status: {}\n", fm.status));
-    out.push_str(&format!("review_comment: \"{}\"\n", fm.review_comment));
-    out.push_str(&format!("reviewer: \"{}\"\n", fm.reviewer));
-    out.push_str(&format!("created_at: {}\n", fm.created_at));
-    out.push_str(&format!("data_cutoff: {}\n", fm.data_cutoff));
-    out.push_str(&format!("source_version: {}\n", fm.source_version));
+    out.push_str(&format!("task_id: {}\n", yaml_scalar(&fm.task_id)));
+    out.push_str(&format!("trace_id: {}\n", yaml_scalar(&fm.trace_id)));
+    out.push_str(&format!("event_ref: {}\n", yaml_scalar(&fm.event_ref)));
+    out.push_str(&format!("object_id: {}\n", yaml_scalar(&fm.object_id)));
+    out.push_str(&format!("object_version: {}\n", yaml_scalar(&fm.object_version)));
+    out.push_str(&format!("period: {}\n", yaml_scalar(&fm.period)));
+    out.push_str(&format!("workflow_version: {}\n", yaml_scalar(&fm.workflow_version)));
+    out.push_str(&format!("status: {}\n", yaml_scalar(&fm.status)));
+    out.push_str(&format!("review_comment: {}\n", yaml_scalar(&fm.review_comment)));
+    out.push_str(&format!("reviewer: {}\n", yaml_scalar(&fm.reviewer)));
+    out.push_str(&format!("created_at: {}\n", yaml_scalar(&fm.created_at)));
+    out.push_str(&format!("data_cutoff: {}\n", yaml_scalar(&fm.data_cutoff)));
+    out.push_str(&format!("source_version: {}\n", yaml_scalar(&fm.source_version)));
     out.push_str("---\n\n");
-    out.push_str(&format!("# {title}\n\n"));
+    let safe_title = title.replace(['\r', '\n'], " ");
+    out.push_str(&format!("# {safe_title}\n\n"));
     out.push_str("## 事实（FACT，附证据链接）\n");
     for line in &sections.fact.0 {
         out.push_str(&format!("- {line}\n"));

@@ -100,7 +100,7 @@ here is a real inconsistency, never a model opinion.
 ## Verify (tests + self-check)
 
 ```bash
-cargo test                       # 13 unit tests (wb-core) + 5 e2e tests (wb-e2e)
+cargo test --offline -j 1         # 165 tests; serial build avoids Windows paging-file exhaustion
 
 # UI self-check: opens the real window, renders 4s, exits 0
 cargo run -p wb-app -- --selfcheck

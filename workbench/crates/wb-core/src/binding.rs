@@ -720,9 +720,10 @@ pub fn facts_from_text(
         .collect()
 }
 
-/// The sources one task can contribute to the fact set. All fields are
-/// optional so the same builder works online (context + evidence + CALC) and
-/// offline (vault brief only).
+/// The independent sources one task can contribute to the fact set. Brief
+/// CALCULATION values are deliberately absent: a number in the brief cannot
+/// prove itself. Structural checks may recompute CALC, but value evidence must
+/// come from the service context or evidence pack.
 #[derive(Default)]
 pub struct FactSources<'a> {
     /// Deterministic metrics from the context bundle.
@@ -733,8 +734,6 @@ pub struct FactSources<'a> {
     pub summary: Option<&'a str>,
     /// Evidence pack, including its optional structured `facts`.
     pub evidence: Option<&'a Evidence>,
-    /// The brief's own CALCULATION values.
-    pub calc: Option<&'a BTreeMap<String, f64>>,
     /// FACT section body, used only on the degraded offline path.
     pub fact_text: Option<&'a str>,
 }
@@ -767,18 +766,6 @@ pub fn facts_from_sources(sources: FactSources<'_>) -> Vec<EvidenceFact> {
             Period::unknown(),
             FactSource::Excerpt,
             &ev.locator,
-        ));
-    }
-    if let Some(calc) = sources.calc {
-        let mut map = BTreeMap::new();
-        for (k, v) in calc {
-            map.insert(k.clone(), Value::from(*v));
-        }
-        facts.extend(facts_from_metrics(
-            &map,
-            sources.metric_unit,
-            Period::unknown(),
-            FactSource::Calc,
         ));
     }
     if let Some(text) = sources.fact_text {

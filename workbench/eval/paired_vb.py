@@ -73,12 +73,19 @@ q_hat = rnwa / v1 if v1 else 0.0
 ent_mismatch_claims = sum(1 for r in records if r['entity_match'] == 0)
 ent_mismatch_tasks = sum(1 for t,(b,e) in entity_cache.items() if b != e)
 v1_ent_mismatch = sum(1 for r in records if r['V'] == 1 and r['entity_match'] == 0)
+supported_v1 = sum(1 for r in records if r['V'] == 1 and r['binding'] == 'supported')
+value_only_v1 = sum(1 for r in records if r['V'] == 1 and r['binding'] == 'value-only')
+manifest = json.load(open(os.path.join(ROOT, 'report(2)', 'report', 'manifest_full.json'), encoding='utf-8'))
+manifest_tasks = manifest['tasks']
+transmission = sum(1 for t in manifest_tasks if t.get('arm') == 'transmission')
+written = sum(1 for t in manifest_tasks if t.get('inference_mode') == 'llm_written')
 
 lines = [
     '# Paired value/binding verdicts and RNWA',
     '',
     f'Source: `upstream-full-sheet.csv`, {n} claims from 16 LLM-written upstream briefs.',
-    'V=1 means value pass; B=1 means binding supported or value-only (abstained).',
+    'V=1 means value pass; B=1 means no binding mismatch (supported or value-only).',
+    'Binding is positively established only for Supported; ValueOnly is an abstention.',
     'B=0 means mismatch or unsupported. Entity is derived from frozen upstream',
     'metadata and brief titles; it is not part of the current binding verdict.',
     '',
@@ -90,33 +97,36 @@ lines = [
     f'| V=0 | {cell[(0,1)]} | {cell[(0,0)]} | {cell[(0,0)]+cell[(0,1)]} |',
     f'| Total | {cell[(1,1)]+cell[(0,1)]} | {cell[(1,0)]+cell[(0,0)]} | {n} |',
     '',
-    f'RNWA count (V=1,B=0): {rnwa}',
-    f'RNWA rate r_hat: {r_hat:.4f}',
-    f'Selective risk q_hat = RNWA / value-pass: {q_hat:.4f}',
+    f'Observed RNWA count (V=1,B=0): {rnwa}/{v1} value-pass claims',
+    f'Observed RNWA proportion among value-pass claims: {q_hat:.4f}',
+    f'Positively Supported among value-pass claims: {supported_v1}/{v1} ({supported_v1/v1:.1%})',
+    f'ValueOnly abstentions among value-pass claims: {value_only_v1}/{v1} ({value_only_v1/v1:.1%})',
+    'The zero is an observed mismatch proportion, not an independently estimated selective risk.',
     '',
     '## Entity field',
     '',
-    f'Scored written briefs with brief subject != announcement company: {ent_mismatch_tasks}/16',
+    f'Scored written briefs with brief subject != announcement company: {ent_mismatch_tasks}/{written}',
     f'Claims affected: {ent_mismatch_claims}/{n}',
     f'Value-pass claims in entity-mismatched briefs: {v1_ent_mismatch}',
-    'The updated upstream manifest classifies 39 of 66 briefs as transmission arms.',
+    f'The updated upstream manifest classifies {transmission}/{len(manifest_tasks)} briefs as transmission arms.',
     '',
     '## Interpretation',
     '',
     'The paired table contains no RNWA cells. This is structural: `check_with_facts`',
     'returns Unsupported when no value match exists, so binding is not independent of',
     'value as it is in NumTrace. A zero RNWA here is not evidence that wrong-account',
-    'errors are absent. The entity field shows that 9 of the 16 scored written',
-    'briefs (80 value-pass claims) have a research subject different from the',
+    f'errors are absent. The entity field shows that {ent_mismatch_tasks} of the {written} scored written',
+    f'briefs ({v1_ent_mismatch} value-pass claims) have a research subject different from the',
     'announcement company. The supervisor confirms these are intended transmission',
     'arms: the numbers belong to the announcement company, and the old titles did',
-    'not disclose the frame. The new manifest carries arm metadata (39/66',
+    f'not disclose the frame. The new manifest carries arm metadata ({transmission}/{len(manifest_tasks)}',
     'transmission); a naive title parser counted 41 because of title edge cases.',
     'Company identity is a metadata-verification question, not a numeric acceptance',
     'criterion.',
     '',
     'No claim about reviewer behaviour follows from this table. No human labels,',
-    'no guardrail-on/off baseline, and no Support verdict are present.',
+    'no human guardrail-on/off baseline, and no Support verdict are present. An LLM',
+    'reviewer on/off simulation is reported separately in baseline-results.md.',
 ]
 open(OUT_MD, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
 print('paired rows', n, 'cell', dict(cell), 'entity mismatch tasks', ent_mismatch_tasks)

@@ -1,6 +1,6 @@
 # Guardrail on/off LLM-reviewer baseline
 
-Reference: five-adjudicator consensus on 141 claims (135 pass, 6 flag).
+Reference: unanimous five-adjudicator labels on 141 claims (135 pass, 6 flag).
 This is an LLM-reviewer simulation, not a human-subject experiment.
 
 | Condition | TP | FP | FN | TN | Recall | Precision | False-flag rate | Accuracy |
@@ -12,7 +12,8 @@ This is an LLM-reviewer simulation, not a human-subject experiment.
 | baseline-on-compliance-a.csv | 6 | 0 | 0 | 135 | 1.000 | 1.000 | 0.000 | 1.000 |
 | baseline-on-editor-b.csv | 6 | 0 | 0 | 135 | 1.000 | 1.000 | 0.000 | 1.000 |
 
-Paired majority-label changes between OFF and ON: 10/141.
+OFF false-flag accounting: 10 unanimous, 5 split-vote, 15 in the any-reviewer union.
+ON reviewers removed all 15 claims in the OFF false-flag union.
 
 Interpretation: this compares model reviewers with and without visible checker flags.
 It does not estimate human reviewer behaviour or automation bias.

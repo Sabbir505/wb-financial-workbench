@@ -8,7 +8,7 @@ use crate::input::TextInput;
 use crate::theme::{sid, *};
 use gpui::{div, prelude::*, px, App, ClickEvent, Context, Entity, Hsla, MouseButton, MouseDownEvent, Window};
 use std::path::PathBuf;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::Receiver;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -81,7 +81,14 @@ pub struct Toast {
     pub at: Instant,
 }
 
+static REVIEW_FLOW_COUNTER: AtomicU64 = AtomicU64::new(1);
+
 pub struct ReviewFlow {
+    pub id: u64,
+    pub task_id: String,
+    pub object_name: String,
+    pub period: String,
+    pub guardrail_tokens: Vec<String>,
     pub verdict: Verdict,
     pub comment: Entity<TextInput>,
     pub editor: Option<Entity<TextInput>>,
@@ -102,6 +109,8 @@ pub struct Workspace {
     pub queue: Vec<TaskSummary>,
     pub queue_error: Option<String>,
     pub loading_queue: bool,
+    pub queue_generation: u64,
+    pub detail_generation: u64,
     /// Inbox ordering. `Quadrant` is the §2.3 importance×urgency rule computed
     /// here from each task's own fields; `Fifo` is arrival order, the control
     /// condition for the §2.4b comparison. The ordering is a view concern, so it
@@ -211,6 +220,8 @@ impl Workspace {
             queue: Vec::new(),
             queue_error: None,
             loading_queue: false,
+            queue_generation: 0,
+            detail_generation: 0,
             sort_mode: wb_core::state::SortMode::Quadrant,
             status_filter: None,
             company_filter: String::new(),
@@ -335,7 +346,11 @@ impl Workspace {
             })
             .ok();
             if had_webhook {
-                this.update(cx, |ws, cx| ws.reload_queue(cx)).ok();
+                this.update(cx, |ws, cx| {
+                    ws.refresh_library();
+                    ws.reload_queue(cx);
+                })
+                .ok();
             } else if expired_toasts {
                 this.update(cx, |_ws, cx| cx.notify()).ok();
             }
@@ -373,7 +388,13 @@ impl Workspace {
         cx.notify();
     }
 
+    fn refresh_library(&mut self) {
+        self.library_hits = self.vault.search(&self.library_query);
+    }
+
     pub fn reload_queue(&mut self, cx: &mut Context<Self>) {
+        self.queue_generation = self.queue_generation.wrapping_add(1);
+        let generation = self.queue_generation;
         self.loading_queue = true;
         cx.notify();
         let client = self.client.clone();
@@ -383,6 +404,9 @@ impl Workspace {
                 .spawn(async move { client.list_pending(None) })
                 .await;
             this.update(cx, |ws, cx| {
+                if ws.queue_generation != generation {
+                    return;
+                }
                 ws.loading_queue = false;
                 match res {
                     Ok(tasks) => {
@@ -404,9 +428,19 @@ impl Workspace {
     }
 
     pub fn open_task(&mut self, task_id: &str, cx: &mut Context<Self>) {
+        self.detail_generation = self.detail_generation.wrapping_add(1);
+        let generation = self.detail_generation;
         self.selected_task = Some(task_id.to_string());
         self.detail_loading = true;
         self.detail = None;
+        self.context = None;
+        self.evidence = None;
+        self.methodology = None;
+        self.guardrail = None;
+        self.structural = None;
+        self.citations.clear();
+        self.duplicates.clear();
+        self.presage = None;
         self.detail_error = None;
         self.show_evidence = false;
         self.detail_expanded = false;
@@ -431,7 +465,9 @@ impl Workspace {
             this.update(cx, |ws, cx| {
                 // A newer open_task may have superseded this load; never let a
                 // stale response overwrite the currently selected task.
-                if ws.selected_task.as_deref() != Some(tid.as_str()) {
+                if ws.selected_task.as_deref() != Some(tid.as_str())
+                    || ws.detail_generation != generation
+                {
                     return;
                 }
                 let (detail, context, evidence, methodology) = bundle;
@@ -487,9 +523,6 @@ impl Workspace {
                                 .push((ev.locator.clone(), ev.excerpt.clone()));
                             labelled.dto =
                                 binding::facts_from_dto(&ev.facts, binding::FactSource::Excerpt);
-                        }
-                        if let Some(brief) = &brief {
-                            labelled.calc = brief.calc_values().into_iter().collect();
                         }
                         ws.citations = provenance::cite(&d.sections.inference, &labelled, &guard_cfg);
 
@@ -630,6 +663,15 @@ impl Workspace {
                 .with_content(&detail.sections.inference)
         });
         let flow = ReviewFlow {
+            id: REVIEW_FLOW_COUNTER.fetch_add(1, Ordering::Relaxed),
+            task_id: detail.task_id.clone(),
+            object_name: detail.object_name.clone(),
+            period: detail.period.clone(),
+            guardrail_tokens: self
+                .guardrail
+                .as_ref()
+                .map(|g| g.violation_tokens())
+                .unwrap_or_default(),
             verdict,
             comment,
             editor: Some(editor),
@@ -667,9 +709,15 @@ impl Workspace {
         if flow.submitting {
             return;
         }
-        let Some(detail) = &self.detail else { return };
         let verdict = flow.verdict;
         let comment = flow.comment.read(cx).text().to_string();
+        let task_id = flow.task_id.clone();
+        let version = flow.brief_version;
+        let object_name = flow.object_name.clone();
+        let period = flow.period.clone();
+        let guardrail_tokens = flow.guardrail_tokens.clone();
+        let original_inference = flow.original_inference.clone();
+        let flow_id = flow.id;
         // Only 修改后通过 carries revised sections; Approve/Reject must not send
         // the editor's (unchanged) content as if it were a revision.
         let revised = (verdict == Verdict::ApproveAsRevised)
@@ -688,8 +736,6 @@ impl Workspace {
             cx.notify();
             return;
         }
-        let version = flow.brief_version;
-        let task_id = detail.task_id.clone();
         let reviewer = self.cfg.reviewer.clone();
         let idempotency_key = review_idempotency_key(&task_id, version);
         let client = self.client.clone();
@@ -728,29 +774,13 @@ impl Workspace {
             this.update(cx, |ws, cx| match res {
                 Ok(receipt) => {
                     let ts = i18n::strings(ws.lang);
-                    let object_name = ws
-                        .detail
-                        .as_ref()
-                        .map(|d| d.object_name.clone())
-                        .unwrap_or_default();
-                    let period = ws
-                        .detail
-                        .as_ref()
-                        .map(|d| d.period.clone())
-                        .unwrap_or_default();
                     if let Err(e) = ws.audit.record_review_ex(
                         &req_for_audit,
                         &object_name,
                         &period,
                         &receipt,
-                        // Capture the review-assist context for analytics (F13):
-                        // what the guardrail flagged, what the reviewer saw and
-                        // what they changed.
-                        &ws.guardrail
-                            .as_ref()
-                            .map(|g| g.violation_tokens())
-                            .unwrap_or_default(),
-                        ws.detail.as_ref().map(|d| d.sections.inference.clone()),
+                        &guardrail_tokens,
+                        Some(original_inference),
                         if req_for_audit.verdict == Verdict::ApproveAsRevised {
                             revised_for_audit.clone()
                         } else {
@@ -764,8 +794,10 @@ impl Workspace {
                             cx,
                         );
                     }
-                    ws.review = None;
-                    ws.hovered_violation = None;
+                    if ws.review.as_ref().map(|flow| flow.id) == Some(flow_id) {
+                        ws.review = None;
+                        ws.hovered_violation = None;
+                    }
                     let verdict_label = i18n::verdict_label(ws.lang, verdict.as_str());
                     let msg = match (ws.lang, receipt.brief_version) {
                         (Lang::Zh, Some(v)) => format!(
@@ -782,6 +814,7 @@ impl Workspace {
                         ),
                     };
                     ws.push_toast(msg, ToastKind::Success, cx);
+                    ws.refresh_library();
                     ws.reload_queue(cx);
                     if ws.selected_task.as_deref() == Some(task_id.as_str()) {
                         ws.open_task(&task_id, cx);
@@ -791,7 +824,7 @@ impl Workspace {
                     message,
                     current_status,
                 }) => {
-                    if let Some(flow) = &mut ws.review {
+                    if let Some(flow) = ws.review.as_mut().filter(|flow| flow.id == flow_id) {
                         flow.submitting = false;
                         flow.error = Some(match ws.lang {
                             Lang::Zh => format!("状态冲突 409：{message}（当前 {current_status}）"),
@@ -812,7 +845,7 @@ impl Workspace {
                     }
                 }
                 Err(e) => {
-                    if let Some(flow) = &mut ws.review {
+                    if let Some(flow) = ws.review.as_mut().filter(|flow| flow.id == flow_id) {
                         flow.submitting = false;
                         flow.error = Some(match ws.lang {
                             Lang::Zh => format!("提交失败（{}）：{e}", e.kind()),
@@ -3057,9 +3090,9 @@ fn guardrail_facts(
     evidence: Option<&Evidence>,
     brief: Option<&Brief>,
 ) -> Vec<EvidenceFact> {
-    let calc = brief.map(|b| b.calc_values());
     // Degraded path: no context bundle, so the FACT section is the only prose
-    // evidence available.
+    // evidence available. It is still brief-local, so the UI must mark the
+    // result as degraded rather than claim independent verification.
     let fact_text = if context.is_none() {
         brief
             .and_then(|b| b.section(wb_core::vault::SectionKind::Fact))
@@ -3076,7 +3109,6 @@ fn guardrail_facts(
         metric_unit,
         summary: context.map(|c| c.announcement.summary.as_str()),
         evidence,
-        calc: calc.as_ref(),
         fact_text: fact_text.as_deref(),
     })
 }
@@ -3115,8 +3147,10 @@ impl gpui::Render for Workspace {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::Path;
     use wb_core::binding::{PeriodSpan, Scope};
-    use wb_core::model::EvidenceFactDto;
+    use wb_core::model::{EvidenceFactDto, Frontmatter};
+    use wb_core::vault::{parse_brief_str, render_brief_md};
 
     /// The app adapter must not drop the evidence pack's structured facts.
     /// Those facts are the only path that carries unit, period and scope from
@@ -3144,5 +3178,25 @@ mod tests {
         assert_eq!(f.scope, Scope::Consolidated);
         assert_eq!(f.period.span, PeriodSpan::M9);
         assert!((f.value - 2_483_000_000.0).abs() < 1.0);
+    }
+
+    #[test]
+    fn brief_calc_cannot_launder_an_unsourced_number() {
+        let fm = Frontmatter::default();
+        let sections = wb_core::model::BriefSections {
+            calculation: wb_core::model::CalcValues(
+                [("net_profit_deducted".to_string(), serde_json::json!(0.1652))]
+                    .into_iter()
+                    .collect(),
+            ),
+            ..Default::default()
+        };
+        let md = render_brief_md(&fm, "test", &sections);
+        let brief = parse_brief_str(&md, Path::new("x.md")).unwrap();
+        let context = ContextBundle::default();
+        let evidence = Evidence::default();
+        let facts = guardrail_facts(Some(&context), Some(&evidence), Some(&brief));
+        let guardrail = guardrail_check_with_facts("扣非净利润1652万元", &facts, &Default::default());
+        assert!(!guardrail.ok(), "brief CALC must not count as independent evidence: {:?}", guardrail.spans);
     }
 }

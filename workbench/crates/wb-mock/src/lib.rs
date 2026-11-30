@@ -13,8 +13,10 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use tiny_http::{Header, Method, Request, Response, Server};
+use wb_core::binding::{facts_from_sources, FactSources};
+use wb_core::guardrail::check_with_facts;
 use wb_core::model::{Evidence, HistoryEntry, TaskDetail, TaskSummary};
-use wb_core::vault::{render_brief_md, Vault};
+use wb_core::vault::{render_brief_md, Brief, SectionKind, Vault};
 use wb_core::{model::Frontmatter, state::TaskState};
 
 #[derive(Clone, Debug)]
@@ -50,14 +52,20 @@ struct TaskRecord {
     revised_inference: Option<String>,
 }
 
+struct StoredReceipt {
+    request: Value,
+    receipt: Value,
+}
+
 struct State {
     vault_root: PathBuf,
     tasks: BTreeMap<String, TaskRecord>,
-    idempotency: BTreeMap<String, Value>,
+    idempotency: BTreeMap<(String, String), StoredReceipt>,
     review_counter: usize,
     webhook_target: Option<String>,
-    /// Original (v1) vault paths already revised — for /__test/reset restore.
+    /// Fixture state and v1 markdown, used by /__test/reset.
     initial_details: BTreeMap<String, TaskDetail>,
+    initial_briefs: BTreeMap<String, String>,
 }
 
 pub struct MockServer {
@@ -139,23 +147,14 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
     let put = |detail: TaskDetail,
                priority: &'static str,
                explanation: Value,
+               report_file: &str,
                tasks: &mut BTreeMap<String, TaskRecord>| {
         let tid = detail.task_id.clone();
         let evidence = if tid == "RT-PR-EV-20261029-1225636931-S300806" {
-            // The main storyline ships a real evidence pack (raw-yuan excerpt).
             let raw = read_json(dir, "audit_evidence.response.json")?;
-            match serde_json::from_value::<Evidence>(raw) {
-                Ok(e) => e,
-                Err(err) => {
-                    // A malformed pack must be visible; silently synthesizing
-                    // evidence would hide the same circularity the thesis is
-                    // trying to eliminate.
-                    eprintln!("mock evidence parse error: {err}");
-                    synthesize_evidence(&detail)
-                }
-            }
+            serde_json::from_value::<Evidence>(raw).map_err(|e| e.to_string())?
         } else {
-            synthesize_evidence(&detail)
+            evidence_from_report(dir, report_file)?
         };
         let mut methodology = read_json(dir, "audit_methodology.response.json")?;
         methodology["task_id"] = json!(tid.clone());
@@ -177,17 +176,17 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
     let sdic: TaskDetail = serde_json::from_value(read_json(dir, "analysis_task.response.json")?)
         .map_err(|e| e.to_string())?;
     let sdic_expl = read_json(dir, "analysis_explanation.response.json")?;
-    put(sdic, "P1", sdic_expl, &mut tasks)?;
+    put(sdic, "P1", sdic_expl, "financial_reports.response.json", &mut tasks)?;
 
     // Static WAITING_REVIEW samples without dedicated explanation files.
-    for (file, priority) in [
-        ("analysis_task.fenghua.json", "P1"),
-        ("analysis_task.jiemei.json", "P2"),
+    for (file, priority, report_file) in [
+        ("analysis_task.fenghua.json", "P1", "financial_reports.fenghua.json"),
+        ("analysis_task.jiemei.json", "P2", "financial_reports.jiemei.json"),
     ] {
         let detail: TaskDetail =
             serde_json::from_value(read_json(dir, file)?).map_err(|e| e.to_string())?;
         let expl = synthesize_explanation(&detail, true);
-        put(detail, priority, expl, &mut tasks)?;
+        put(detail, priority, expl, report_file, &mut tasks)?;
     }
     // 永冠新材: the revise sample's target — FAILED at numeric check, re-submitted
     // to human review with the v1 violation ("约2460万") intact.
@@ -197,7 +196,7 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
                 .map_err(|e| e.to_string())?;
         let detail = rework_failed_as_reviewable(detail);
         let expl = synthesize_explanation(&detail, false);
-        put(detail, "P2", expl, &mut tasks)?;
+        put(detail, "P2", expl, "financial_reports.yongguan_failed.json", &mut tasks)?;
     }
     // Static FAILED sample (stays FAILED → exercises the 409 path).
     {
@@ -205,7 +204,7 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
             serde_json::from_value(read_json(dir, "analysis_task.luxshare_failed.json")?)
                 .map_err(|e| e.to_string())?;
         let expl = read_json(dir, "analysis_explanation.luxshare_failed.json")?;
-        put(detail, "P3", expl, &mut tasks)?;
+        put(detail, "P3", expl, "financial_reports.luxshare_failed.json", &mut tasks)?;
     }
     // Terminal, sectionless samples (supervisor spec §2.4c replay scenarios):
     // WAITING_DATA = context missing key data, IGNORED = routine/non-target event.
@@ -259,17 +258,14 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
         rec.detail.brief_version.get_or_insert(1);
     }
 
-    // Seed the I2 vault so F1/F2 work without the research service writing first.
+    // Seed missing v1 briefs, then reconcile service state from any canonical
+    // vault files left by an earlier run. A restart must not resurrect a reviewed
+    // task as WAITING_REVIEW or back up v2 text over the real v1.
     let vault = Vault::new(&cfg.vault_root);
     let sdic_brief = std::fs::read_to_string(dir.join("i2_brief_sample.md")).unwrap_or_default();
+    let mut initial_briefs = BTreeMap::new();
     for (tid, rec) in &tasks {
         if !has_brief(rec) {
-            // WAITING_DATA / IGNORED carry `sections: null`: seeding a brief
-            // would manufacture an artifact the real service never produced.
-            continue;
-        }
-        let path = vault.find_brief_path(tid);
-        if path.is_some() {
             continue;
         }
         let md = if tid == "RT-PR-EV-20261029-1225636931-S300806" && !sdic_brief.is_empty() {
@@ -277,17 +273,43 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
         } else {
             render_task_brief(rec)
         };
-        vault
-            .write_brief(&md, tid, &rec.detail.created_at)
-            .map_err(|e| format!("vault seed failed: {e}"))?;
+        initial_briefs.insert(tid.clone(), md.clone());
+        if vault.find_brief_path(tid).is_none() {
+            vault
+                .write_brief(&md, tid, &rec.detail.created_at)
+                .map_err(|e| format!("vault seed failed: {e}"))?;
+        }
+    }
+
+    let initial_details = tasks
+        .iter()
+        .map(|(k, v)| (k.clone(), v.detail.clone()))
+        .collect();
+
+    for (tid, rec) in tasks.iter_mut() {
+        let Some(path) = vault.find_brief_path(tid) else { continue };
+        let brief = wb_core::vault::parse_brief(&path)
+            .map_err(|e| format!("invalid canonical brief {tid}: {e}"))?;
+        // Only review-owned fields come from the canonical brief. FACT and
+        // CALC remain the independent service fixtures; copying them from the
+        // brief would let model-written prose launder itself into evidence.
+        rec.detail.sections.inference = brief
+            .section(SectionKind::Inference)
+            .map(|s| s.body.clone())
+            .unwrap_or_default();
+        rec.detail.sections.check = brief
+            .section(SectionKind::Check)
+            .map(|s| s.body.clone())
+            .unwrap_or_default();
+        rec.detail.status = status_from_frontmatter(&brief.frontmatter.status);
+        rec.detail.brief_version = Some(preserved_version_count(&vault, tid) + 1);
+        rec.detail.brief_path = Some(format!("research/{}/{tid}.md", rec.detail.created_at.get(..7).unwrap_or("1970-01")));
     }
 
     Ok(State {
         vault_root: cfg.vault_root.clone(),
-        initial_details: tasks
-            .iter()
-            .map(|(k, v)| (k.clone(), v.detail.clone()))
-            .collect(),
+        initial_details,
+        initial_briefs,
         tasks,
         idempotency: BTreeMap::new(),
         review_counter: 0,
@@ -360,37 +382,85 @@ fn render_task_brief(rec: &TaskRecord) -> String {
     render_brief_md(&frontmatter_of(rec), &title, &d.sections)
 }
 
-fn synthesize_evidence(detail: &TaskDetail) -> Evidence {
-    let url = detail
-        .sections
-        .fact
-        .0
-        .iter()
-        .find_map(|l| {
-            l.split("：")
-                .nth(1)
-                .and_then(|s| s.trim().strip_prefix("http").map(|_| s.trim().to_string()))
+fn sections_from_brief(brief: &Brief) -> wb_core::model::BriefSections {
+    let fact = brief
+        .section(SectionKind::Fact)
+        .map(|s| {
+            s.body
+                .lines()
+                .map(|line| line.trim_start_matches("- ").to_string())
+                .collect()
         })
-        .unwrap_or_else(|| {
-            format!(
-                "http://static.cninfo.com.cn/finalpage/mock/{}.PDF",
-                detail.task_id
-            )
-        });
-    let mut parts = Vec::new();
-    for (k, v) in &detail.sections.calculation.0 {
-        if let Some(n) = v.as_f64() {
-            parts.push(format!("{k} {n}"));
+        .unwrap_or_default();
+    wb_core::model::BriefSections {
+        fact: wb_core::model::FactList(fact),
+        calculation: brief.calc_values_raw(),
+        inference: brief
+            .section(SectionKind::Inference)
+            .map(|s| s.body.clone())
+            .unwrap_or_default(),
+        check: brief
+            .section(SectionKind::Check)
+            .map(|s| s.body.clone())
+            .unwrap_or_default(),
+    }
+}
+
+fn status_from_frontmatter(status: &str) -> String {
+    match status {
+        "已通过" => "SUCCEEDED",
+        "已驳回" => "CANCELLED",
+        "已失败" => "FAILED",
+        "待审核" => "WAITING_REVIEW",
+        _ => "WAITING_REVIEW",
+    }
+    .to_string()
+}
+
+fn preserved_version_count(vault: &Vault, task_id: &str) -> u64 {
+    let mut count = 0;
+    for version in 1..=1000 {
+        if vault
+            .read_brief_at(&format!("{task_id}.v{version}.md"))
+            .is_none()
+        {
+            break;
         }
+        count += 1;
     }
-    Evidence {
-        event_id: event_ref_of(&detail.trace_id),
-        source_url: url,
-        excerpt: parts.join("；"),
-        locator: "PDF 第 2 页「一、主要财务数据（一）主要会计数据和财务指标」".into(),
-        fetched_at: detail.created_at.clone(),
+    count
+}
+
+fn evidence_from_report(dir: &Path, file: &str) -> Result<Evidence, String> {
+    let report = read_json(dir, file)?;
+    let excerpt = report
+        .get("content_excerpt")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string();
+    if excerpt.trim().is_empty() {
+        return Err(format!("evidence fixture {file} has an empty content_excerpt"));
+    }
+    Ok(Evidence {
+        event_id: report
+            .get("event_id")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_string(),
+        source_url: report
+            .get("source_url")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_string(),
+        excerpt,
+        locator: "公告原文主要会计数据".into(),
+        fetched_at: report
+            .get("event_date")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_string(),
         facts: Vec::new(),
-    }
+    })
 }
 
 fn synthesize_explanation(detail: &TaskDetail, ok: bool) -> Value {
@@ -642,9 +712,25 @@ fn handle(state: &Arc<Mutex<State>>, mut request: Request) {
             }
         }
         (Method::Post, "/__test/reset") => {
-            // Reset restores status/history/idempotency in place; the vault keeps
-            // whatever files exist (e2e uses fresh tempdirs per test).
             let mut s = state.lock().unwrap();
+            let vault = Vault::new(s.vault_root.clone());
+            for (tid, md) in &s.initial_briefs {
+                let Some(path) = vault.find_brief_path(tid) else { continue };
+                if let Err(e) = vault.write_brief_path(&path, md) {
+                    json_response(request, 500, json!({"ok": false, "message": format!("vault reset failed: {e}")}));
+                    return;
+                }
+                for version in 1..=1000 {
+                    let backup = path.with_file_name(format!("{tid}.v{version}.md"));
+                    if !backup.exists() {
+                        break;
+                    }
+                    if let Err(e) = std::fs::remove_file(&backup) {
+                        json_response(request, 500, json!({"ok": false, "message": format!("backup reset failed: {e}")}));
+                        return;
+                    }
+                }
+            }
             for (tid, detail) in s.initial_details.clone() {
                 if let Some(rec) = s.tasks.get_mut(&tid) {
                     rec.detail = detail;
@@ -789,210 +875,247 @@ fn build_context(rec: &TaskRecord) -> Value {
 fn submit_review(state: &Arc<Mutex<State>>, args: &Value) -> Result<Value, Value> {
     let tid = args
         .get("task_id")
-        .and_then(|v| v.as_str())
+        .and_then(Value::as_str)
         .unwrap_or("")
+        .trim()
         .to_string();
     let verdict = args
         .get("verdict")
-        .and_then(|v| v.as_str())
+        .and_then(Value::as_str)
         .unwrap_or("")
         .to_string();
     let reviewer = args
         .get("reviewer")
-        .and_then(|v| v.as_str())
+        .and_then(Value::as_str)
         .unwrap_or("")
+        .trim()
         .to_string();
     let comment = args
         .get("comment")
-        .and_then(|v| v.as_str())
+        .and_then(Value::as_str)
         .unwrap_or("")
         .to_string();
     let key = args
         .get("idempotency_key")
-        .and_then(|v| v.as_str())
+        .and_then(Value::as_str)
         .unwrap_or("")
+        .trim()
         .to_string();
-    let revised = args.get("revised_sections").cloned();
+    if tid.is_empty() || reviewer.is_empty() || key.is_empty() {
+        return Err(json!({
+            "ok": false, "error": "bad_request", "status": 400,
+            "message": "task_id、reviewer 和 idempotency_key 均为必填"
+        }));
+    }
 
     let mut s = state.lock().unwrap();
-    if !key.is_empty() {
-        if let Some(receipt) = s.idempotency.get(&key) {
-            return Ok(receipt.clone());
-        }
-    }
-    // Pre-validate with an immutable borrow, then apply the transition.
-    {
-        let Some(rec) = s.tasks.get(&tid) else {
-            return Err(
-                json!({"ok": false, "error": "not_found", "status": 404, "message": format!("task not found: {tid}")}),
-            );
-        };
-        if rec.detail.status != "WAITING_REVIEW" {
+    let idem = (tid.clone(), key.clone());
+    if let Some(stored) = s.idempotency.get(&idem) {
+        if stored.request != *args {
+            let status = s.tasks.get(&tid).map(|r| r.detail.status.clone()).unwrap_or_default();
             return Err(json!({
-                "ok": false, "error": "conflict",
-                "message": format!("任务当前状态为 {}，不可审核（需 WAITING_REVIEW）", rec.detail.status),
-                "task_id": tid, "current_status": rec.detail.status
+                "ok": false, "error": "conflict", "status": 409,
+                "message": "同一 idempotency_key 对应的请求内容不一致",
+                "task_id": tid, "current_status": status
             }));
         }
+        return Ok(stored.receipt.clone());
     }
-    let revised_inference: Option<String> = if verdict == "修改后通过" {
-        let inference = revised
-            .as_ref()
-            .and_then(|r| r.get("inference"))
-            .and_then(|v| v.as_str())
+
+    let rec = s.tasks.get(&tid).ok_or_else(|| {
+        json!({"ok": false, "error": "not_found", "status": 404,
+               "message": format!("task not found: {tid}")})
+    })?;
+    if rec.detail.status != "WAITING_REVIEW" {
+        return Err(json!({
+            "ok": false, "error": "conflict", "status": 409,
+            "message": format!("任务当前状态为 {}，不可审核（需 WAITING_REVIEW）", rec.detail.status),
+            "task_id": tid, "current_status": rec.detail.status
+        }));
+    }
+
+    let revised_inference = if verdict == "修改后通过" {
+        let inference = args
+            .pointer("/revised_sections/inference")
+            .and_then(Value::as_str)
             .unwrap_or("")
             .to_string();
         if inference.trim().is_empty() {
-            return Err(
-                json!({"ok": false, "error": "bad_request", "status": 400, "message": "修改后通过需要非空 revised_sections.inference 修改稿"}),
-            );
+            return Err(json!({
+                "ok": false, "error": "bad_request", "status": 400,
+                "message": "修改后通过需要非空 revised_sections.inference 修改稿"
+            }));
+        }
+        if inference.lines().any(|line| line.trim_start().starts_with("## ")) {
+            return Err(json!({
+                "ok": false, "error": "bad_request", "status": 400,
+                "message": "修改稿不能包含固定简报节标题"
+            }));
+        }
+        let facts = facts_for_record(rec);
+        let guardrail = check_with_facts(&inference, &facts, &Default::default());
+        if !guardrail.ok() {
+            return Err(json!({
+                "ok": false, "error": "bad_request", "status": 400,
+                "message": format!("修改稿仍含无证据数字: {}", guardrail.violation_tokens().join(", "))
+            }));
         }
         Some(inference)
-    } else if verdict != "通过" && verdict != "驳回" {
-        return Err(
-            json!({"ok": false, "error": "bad_request", "status": 400, "message": format!("未知 verdict: {verdict}")}),
-        );
-    } else {
+    } else if verdict == "通过" || verdict == "驳回" {
         None
+    } else {
+        return Err(json!({
+            "ok": false, "error": "bad_request", "status": 400,
+            "message": format!("未知 verdict: {verdict}")
+        }));
     };
 
-    let vault_root = s.vault_root.clone();
+    let old_version = rec.detail.brief_version.unwrap_or(1);
+    let new_version = old_version + 1;
+    let reviewed_at = now_iso();
+    persist_review(
+        &s.vault_root,
+        &tid,
+        old_version,
+        new_version,
+        &verdict,
+        &reviewer,
+        &comment,
+        revised_inference.as_deref(),
+        &reviewed_at,
+    )
+    .map_err(|e| {
+        json!({"ok": false, "error": "data_missing", "status": 503,
+               "message": format!("vault 写入失败: {e}")})
+    })?;
+
     s.review_counter += 1;
     let review_id = format!("RV-20261102-{:04}", s.review_counter);
-
-    let receipt = {
-        let rec = s.tasks.get_mut(&tid).expect("existence checked above");
-        let new_state = match verdict.as_str() {
-            "通过" | "修改后通过" => TaskState::Succeeded,
-            "驳回" => TaskState::Cancelled,
-            _ => unreachable!("validated above"),
-        };
-        let mut receipt = json!({
-            "ok": true,
-            "review_id": review_id,
-            "status": new_state.as_str(),
-            "trace_id": rec.detail.trace_id,
-            "reviewed_at": now_iso()
-        });
-
-        let from = rec.detail.status.clone();
-        match verdict.as_str() {
-            "通过" => {
-                rec.detail.history.push(HistoryEntry {
-                    at: now_iso(),
-                    from: Some(from),
-                    to: "SUCCEEDED".into(),
-                    note: format!("人工审核通过（{reviewer}）"),
-                });
-            }
-            "驳回" => {
-                rec.detail.history.push(HistoryEntry {
-                    at: now_iso(),
-                    from: Some(from),
-                    to: "CANCELLED".into(),
-                    note: format!("人工审核驳回：{comment}（{reviewer}）"),
-                });
-            }
-            "修改后通过" => {
-                let inference = revised_inference.expect("validated above");
-                let old_version = rec.detail.brief_version.unwrap_or(1);
-                let new_version = old_version + 1;
-                // Persist v2 into the vault (original untouched: kept as .v{n} backup).
-                if rec.detail.brief_path.is_some() {
-                    let vault = Vault::new(vault_root);
-                    if let Some(path) = vault.find_brief_path(&tid) {
-                        if let Ok(original) = std::fs::read_to_string(&path) {
-                            let backup = path.with_file_name(format!(
-                                "{}.v{old_version}.md",
-                                path.file_stem().and_then(|st| st.to_str()).unwrap_or(&tid)
-                            ));
-                            // Never clobber a preserved version. Service state
-                            // resets to WAITING_REVIEW on restart while the vault
-                            // keeps the revised file, so a second revise would
-                            // otherwise back up already-revised text over the
-                            // original draft — silently destroying the v1 that F6
-                            // exists to preserve.
-                            if !backup.exists() {
-                                let _ = std::fs::write(&backup, &original);
-                            }
-                            if let Ok(brief) = wb_core::vault::parse_brief(&path) {
-                                let mut fm = brief.frontmatter.clone();
-                                fm.status = "已通过".into();
-                                fm.reviewer = reviewer.clone();
-                                fm.review_comment = comment.clone();
-                                let sections = wb_core::model::BriefSections {
-                                    fact: wb_core::model::FactList(original_fact_lines(&original)),
-                                    calculation: calc_from_original(&original),
-                                    inference: inference.clone(),
-                                    check: format!(
-                                        "数字校验通过：修改稿已引用公告原始数字（护栏复检 0 违例）；审核人 {reviewer}；v{new_version}"
-                                    ),
-                                };
-                                let md = render_brief_md(&fm, &brief.title, &sections);
-                                let _ = std::fs::write(&path, md);
-                            }
-                        }
-                    }
-                }
-                rec.detail.brief_version = Some(new_version);
-                rec.revised_inference = Some(inference.clone());
-                // The task payload reflects the revised (v2) artifacts.
-                rec.detail.sections.inference = inference;
-                rec.detail.sections.check = format!(
-                    "数字校验通过：修改稿已引用公告原始数字（护栏复检 0 违例）；审核人 {reviewer}；v{new_version}"
-                );
-                rec.detail.history.push(HistoryEntry {
-                    at: now_iso(),
-                    from: Some(from),
-                    to: "SUCCEEDED".into(),
-                    note: format!("修改后通过：简报升 v{new_version}，原稿保留可查（{reviewer}）"),
-                });
-                receipt["brief_version"] = json!(new_version);
-                receipt["note"] = json!(format!("原稿（version {old_version}）保留可查，修改稿升 version={new_version} 落 artifacts"));
-            }
-            _ => unreachable!(),
-        }
-        rec.detail.status = new_state.as_str().to_string();
-        rec.detail.updated_at = now_iso();
-        receipt
+    let rec = s.tasks.get_mut(&tid).expect("existence checked above");
+    let from = rec.detail.status.clone();
+    let new_state = if verdict == "驳回" {
+        TaskState::Cancelled
+    } else {
+        TaskState::Succeeded
     };
+    let mut receipt = json!({
+        "ok": true,
+        "review_id": review_id,
+        "status": new_state.as_str(),
+        "trace_id": rec.detail.trace_id,
+        "reviewed_at": reviewed_at
+    });
 
-    if !key.is_empty() {
-        s.idempotency.insert(key, receipt.clone());
+    match verdict.as_str() {
+        "通过" => {
+            rec.detail.history.push(HistoryEntry {
+                at: reviewed_at.clone(),
+                from: Some(from),
+                to: "SUCCEEDED".into(),
+                note: format!("人工审核通过（{reviewer}）"),
+            });
+        }
+        "驳回" => {
+            rec.detail.history.push(HistoryEntry {
+                at: reviewed_at.clone(),
+                from: Some(from),
+                to: "CANCELLED".into(),
+                note: format!("人工审核驳回：{comment}（{reviewer}）"),
+            });
+        }
+        "修改后通过" => {
+            let inference = revised_inference.expect("validated above");
+            rec.detail.brief_version = Some(new_version);
+            rec.revised_inference = Some(inference.clone());
+            rec.detail.sections.inference = inference;
+            rec.detail.sections.check = format!(
+                "数字校验通过：修改稿已引用公告原始数字（护栏复检 0 违例）；审核人 {reviewer}；v{new_version}"
+            );
+            rec.detail.history.push(HistoryEntry {
+                at: reviewed_at.clone(),
+                from: Some(from),
+                to: "SUCCEEDED".into(),
+                note: format!("修改后通过：简报升 v{new_version}，原稿保留可查（{reviewer}）"),
+            });
+            receipt["brief_version"] = json!(new_version);
+            receipt["note"] = json!(format!("原稿（version {old_version}）保留可查，修改稿升 version={new_version} 落 artifacts"));
+        }
+        _ => unreachable!("validated above"),
     }
+    rec.detail.status = new_state.as_str().to_string();
+    rec.detail.updated_at = reviewed_at;
+    s.idempotency.insert(
+        idem,
+        StoredReceipt {
+            request: args.clone(),
+            receipt: receipt.clone(),
+        },
+    );
     Ok(receipt)
 }
 
+fn facts_for_record(rec: &TaskRecord) -> Vec<wb_core::binding::EvidenceFact> {
+    let summary = rec
+        .detail
+        .sections
+        .fact
+        .0
+        .iter()
+        .find(|line| line.starts_with("摘要："))
+        .map(|line| line.trim_start_matches("摘要："));
+    facts_from_sources(FactSources {
+        metrics: Some(&rec.detail.sections.calculation.0),
+        metric_unit: "亿元",
+        summary,
+        evidence: Some(&rec.evidence),
+        fact_text: None,
+    })
+}
+
+fn persist_review(
+    vault_root: &Path,
+    task_id: &str,
+    old_version: u64,
+    new_version: u64,
+    verdict: &str,
+    reviewer: &str,
+    comment: &str,
+    revised_inference: Option<&str>,
+    reviewed_at: &str,
+) -> Result<(), String> {
+    let vault = Vault::new(vault_root);
+    let path = vault
+        .find_brief_path(task_id)
+        .ok_or_else(|| format!("canonical brief not found: {task_id}"))?;
+    let original = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
+    let brief = wb_core::vault::parse_brief(&path).map_err(|e| e.to_string())?;
+    let mut fm = brief.frontmatter.clone();
+    fm.status = if verdict == "驳回" { "已驳回" } else { "已通过" }.into();
+    fm.reviewer = reviewer.into();
+    fm.review_comment = comment.into();
+    let mut sections = sections_from_brief(&brief);
+
+    if verdict == "修改后通过" {
+        let backup = path.with_file_name(format!("{task_id}.v{old_version}.md"));
+        if old_version > 1 && !backup.exists() {
+            return Err(format!("missing preserved v{old_version} for {task_id}"));
+        }
+        if !backup.exists() {
+            vault.write_brief_path(&backup, &original).map_err(|e| e.to_string())?;
+        }
+        sections.inference = revised_inference.unwrap_or_default().to_string();
+        sections.check = format!(
+            "数字校验通过：修改稿已引用公告原始数字（护栏复检 0 违例）；审核人 {reviewer}；v{new_version}"
+        );
+    }
+
+    let md = render_brief_md(&fm, &brief.title, &sections);
+    vault.write_brief_path(&path, &md).map_err(|e| e.to_string())?;
+    let _ = reviewed_at;
+    Ok(())
+}
+
 // The revise writer uses the per-server vault root carried in State.
-
-fn original_fact_lines(original: &str) -> Vec<String> {
-    wb_core::vault::parse_brief_str(original, Path::new("x"))
-        .ok()
-        .and_then(|b| {
-            b.section(wb_core::vault::SectionKind::Fact)
-                .map(|s| s.body.clone())
-        })
-        .map(|body| {
-            body.lines()
-                .map(|l| l.trim_start_matches("- ").to_string())
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
-fn calc_from_original(original: &str) -> wb_core::model::CalcValues {
-    wb_core::vault::parse_brief_str(original, Path::new("x"))
-        .map(|b| wb_core::model::CalcValues(from_vault_calc(&b)))
-        .unwrap_or_default()
-}
-
-fn from_vault_calc(brief: &wb_core::vault::Brief) -> BTreeMap<String, Value> {
-    brief
-        .calc_values()
-        .into_iter()
-        .map(|(k, v)| (k, json!(v)))
-        .collect()
-}
 
 fn queue(s: &State, status: Option<&str>) -> Vec<TaskSummary> {
     let mut out: Vec<TaskSummary> = s

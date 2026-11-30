@@ -53,6 +53,10 @@ fn within(actual: f64, expected: f64, cfg: &GuardrailConfig) -> bool {
     diff <= (expected.abs() * cfg.tolerance_pct / 100.0).max(cfg.pp_tolerance)
 }
 
+fn within_amount(actual: f64, expected: f64, cfg: &GuardrailConfig) -> bool {
+    (actual - expected).abs() <= expected.abs() * cfg.tolerance_pct / 100.0
+}
+
 fn fmt(v: f64) -> String {
     crate::guardrail::trim_float(v).to_string()
 }
@@ -73,10 +77,21 @@ fn check_ratio(
     else {
         return;
     };
-    if d.abs() < f64::EPSILON {
-        return; // zero denominator: nothing to recompute
-    }
     out.checked.push(rule);
+    if d.abs() < f64::EPSILON {
+        out.violations.push(StructuralViolation {
+            rule,
+            detail: format!(
+                "{derived0} = {stated}，但分母 {den0} 为 0，比率未定义。",
+                derived0 = derived[0],
+                den0 = den[0],
+                stated = fmt(stated)
+            ),
+            expected: 0.0,
+            stated,
+        });
+        return;
+    }
     let expected = (n / d + offset) * scale;
     if !within(stated, expected, cfg) {
         out.violations.push(StructuralViolation {
@@ -182,7 +197,7 @@ pub fn check(calc: &BTreeMap<String, Value>, cfg: &GuardrailConfig) -> Structura
     ) {
         report.checked.push("balance-identity");
         let expected = l + e;
-        if !within(a, expected, cfg) {
+        if !within_amount(a, expected, cfg) {
             report.violations.push(StructuralViolation {
                 rule: "balance-identity",
                 detail: format!(

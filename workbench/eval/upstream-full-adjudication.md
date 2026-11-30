@@ -18,15 +18,17 @@ Files: `upstream-full-sheet-blind.csv` (input),
 
 Agreement 141/141. The six flags are all `DERIVABLE_DIFF`: `0.246`, `0.1652`
 (×2), `0.165`, and the two endpoints `25` and `44` of the 立讯精密 difference
-range. The supervisor's validator flags ten values; its four extra flags are
-the `降至` sign convention (two) and the range-notation artifacts (two of the
-four range values), all already documented in `upstream-full-agreement.md`.
+range. The supervisor's validator flags ten manifest values; its six extra flags
+are the `降至` sign convention (two) and four range-notation artifacts, all
+already documented in `upstream-full-agreement.md`. Only four of those ten appear
+as positive claim-level labels in the scorer sheet; the other six are negative
+parser artifacts.
 
 ## Binding verdict (advisory, not in the acceptance metric)
 
 | | Independent ok | Independent mismatch |
 |---|---:|---:|
-| Checker ok | 133 | 0 |
+| Checker ok | 135 | 0 |
 | Checker mismatch | 0 | 0 |
 
 Checker `unsupported` 6 and independent `unsupported` 6 agree on the six
@@ -44,6 +46,8 @@ identity comparison through a growth fact's base account). Regressions
 ## What this supports
 
 On 141 claims from 16 real model-written briefs, checker and blind adjudicator
-agree on every value verdict. The remaining binding disagreement is two false
-mismatches from compressed prose. Still a pilot: model adjudicator, one
-workflow, no human labels.
+agree on every value verdict. The initial binding disagreement was two false
+mismatches from compressed prose; none remains after the fixes. This is still a
+pilot: model adjudicator, one workflow, no human labels. Four of five adjudicators
+agree on the collapsed binding labels; the checker's 135 non-mismatch claims
+include 17 ValueOnly abstentions.

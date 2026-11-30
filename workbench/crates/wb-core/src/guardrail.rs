@@ -122,7 +122,9 @@ pub fn trim_float(v: f64) -> f64 {
 /// and the check pass.
 pub(crate) fn number_regex() -> &'static Regex {
     static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"[-+]?\d[\d,]*(?:\.\d+)?").unwrap())
+    RE.get_or_init(|| {
+        Regex::new(r"[-+]?(?:\d[\d,]*(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+)?").unwrap()
+    })
 }
 
 /// Collect the evidence number set: metrics + every number in free texts (with
@@ -172,7 +174,7 @@ pub(crate) fn scan_numbers(text: &str) -> Vec<RawNumber> {
     let num_re = number_regex();
     let date_re = Regex::new(r"\d{4}-\d{1,2}-\d{1,2}").unwrap();
     let url_re = Regex::new(r"https?://\S+").unwrap();
-    let pct_re = Regex::new(r"（?[-+]?\d[\d,]*(?:\.\d+)?%").unwrap();
+    let pct_re = Regex::new(r"（?[-+]?(?:\d[\d,]*(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+)?%").unwrap();
 
     let mut excluded: Vec<(usize, usize)> = Vec::new();
     for m in date_re.find_iter(text).chain(url_re.find_iter(text)) {

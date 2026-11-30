@@ -1,5 +1,5 @@
 {
-  "reference": "five-adjudicator consensus, 141 claims",
+  "reference": "unanimous five-adjudicator labels, 141 claims",
   "conditions": {
     "baseline-off-analyst-a.csv": {
       "tp": 6,
@@ -62,6 +62,11 @@
       "accuracy": 1.0
     }
   },
-  "paired_majority_changes": 10,
+  "paired_claim_accounting": {
+    "off_unanimous_false_flags": 10,
+    "off_split_false_flags": 5,
+    "off_any_false_flag_union": 15,
+    "on_removed_off_false_flag_union": 15
+  },
   "note": "LLM reviewer simulation; no human subjects; reference labels are model consensus."
 }

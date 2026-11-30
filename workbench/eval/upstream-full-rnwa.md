@@ -1,7 +1,8 @@
 # Paired value/binding verdicts and RNWA
 
 Source: `upstream-full-sheet.csv`, 141 claims from 16 LLM-written upstream briefs.
-V=1 means value pass; B=1 means binding supported or value-only (abstained).
+V=1 means value pass; B=1 means no binding mismatch (supported or value-only).
+Binding is positively established only for Supported; ValueOnly is an abstention.
 B=0 means mismatch or unsupported. Entity is derived from frozen upstream
 metadata and brief titles; it is not part of the current binding verdict.
 
@@ -13,16 +14,18 @@ metadata and brief titles; it is not part of the current binding verdict.
 | V=0 | 0 | 6 | 6 |
 | Total | 135 | 6 | 141 |
 
-RNWA count (V=1,B=0): 0
-RNWA rate r_hat: 0.0000
-Selective risk q_hat = RNWA / value-pass: 0.0000
+Observed RNWA count (V=1,B=0): 0/135 value-pass claims
+Observed RNWA proportion among value-pass claims: 0.0000
+Positively Supported among value-pass claims: 118/135 (87.4%)
+ValueOnly abstentions among value-pass claims: 17/135 (12.6%)
+The zero is an observed mismatch proportion, not an independently estimated selective risk.
 
 ## Entity field
 
 Scored written briefs with brief subject != announcement company: 9/16
 Claims affected: 82/141
 Value-pass claims in entity-mismatched briefs: 80
-The updated upstream manifest classifies 39 of 66 briefs as transmission arms.
+The updated upstream manifest classifies 39/66 briefs as transmission arms.
 
 ## Interpretation
 
@@ -39,4 +42,5 @@ Company identity is a metadata-verification question, not a numeric acceptance
 criterion.
 
 No claim about reviewer behaviour follows from this table. No human labels,
-no guardrail-on/off baseline, and no Support verdict are present.
+no human guardrail-on/off baseline, and no Support verdict are present. An LLM
+reviewer on/off simulation is reported separately in baseline-results.md.

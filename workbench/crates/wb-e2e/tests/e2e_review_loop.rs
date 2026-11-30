@@ -77,12 +77,10 @@ fn setup() -> Fixture {
 
 /// Guardrail exactly as the app builds it: metrics + announcement summary +
 /// evidence excerpt + structured evidence facts + the vault brief's CALC.
-fn app_guardrail(client: &ResearchClient, vault: &Vault, task_id: &str) -> Guardrail {
+fn app_guardrail(client: &ResearchClient, _vault: &Vault, task_id: &str) -> Guardrail {
     let context = client.get_context(task_id).expect("get_context");
     let evidence = client.get_evidence(task_id).expect("get_evidence");
     let detail = client.get_task(task_id).expect("get_task");
-    let brief = vault.read_brief(task_id);
-    let calc = brief.as_ref().map(|b| b.calc_values());
     let metric_unit = if context.unit.trim().is_empty() {
         "亿元"
     } else {
@@ -93,7 +91,6 @@ fn app_guardrail(client: &ResearchClient, vault: &Vault, task_id: &str) -> Guard
         metric_unit,
         summary: Some(context.announcement.summary.as_str()),
         evidence: Some(&evidence),
-        calc: calc.as_ref(),
         fact_text: None,
     });
     check_with_facts(&detail.sections.inference, &facts, &Default::default())
@@ -340,8 +337,6 @@ fn binding_flags_right_number_wrong_account_period_and_scope() {
     let fx = setup();
     let context = fx.client.get_context(SDIC).expect("get_context");
     let evidence = fx.client.get_evidence(SDIC).expect("get_evidence");
-    let brief = fx.vault.read_brief(SDIC);
-    let calc = brief.as_ref().map(|b| b.calc_values());
     let metric_unit = if context.unit.trim().is_empty() {
         "亿元"
     } else {
@@ -352,7 +347,6 @@ fn binding_flags_right_number_wrong_account_period_and_scope() {
         metric_unit,
         summary: Some(context.announcement.summary.as_str()),
         evidence: Some(&evidence),
-        calc: calc.as_ref(),
         fact_text: None,
     });
     let cfg = Default::default();

@@ -68,10 +68,15 @@ fn experiment_mutant_detection() {
     .expect("mutants JSON");
     let mutants = mutants.as_array().expect("array");
     assert!(mutants.len() >= 300, "too few mutants: {}", mutants.len());
+    let unique: std::collections::HashSet<String> = mutants
+        .iter()
+        .map(|m| serde_json::to_string(m).unwrap())
+        .collect();
+    assert_eq!(unique.len(), mutants.len(), "duplicate mutant records");
 
     let cfg = GuardrailConfig::default();
     let mut fact_cache: BTreeMap<String, Vec<EvidenceFact>> = BTreeMap::new();
-    let mut rows: Vec<[String; 8]> = Vec::new();
+    let mut rows: Vec<[String; 9]> = Vec::new();
     let mut counts: BTreeMap<String, (usize, usize, usize, usize, usize)> = BTreeMap::new();
 
     for m in mutants {
@@ -79,6 +84,7 @@ fn experiment_mutant_detection() {
         let class = str_field(m, "class");
         let original_raw = str_field(m, "original_raw");
         let mutated_raw = str_field(m, "mutated_raw");
+        let mutated_occurrence = m.get("mutated_occurrence").and_then(Value::as_u64).unwrap_or(0) as usize;
         let inference = str_field(m, "inference");
         let facts = fact_cache
             .entry(task_id.clone())
@@ -88,7 +94,8 @@ fn experiment_mutant_detection() {
             .spans
             .iter()
             .enumerate()
-            .find(|(_, s)| s.raw == mutated_raw);
+            .filter(|(_, s)| s.raw == mutated_raw)
+            .nth(mutated_occurrence);
         let (value_flag, binding_verdict, not_found) = match found {
             Some((idx, span)) => (
                 !span.ok,
@@ -118,10 +125,21 @@ fn experiment_mutant_detection() {
             if value_flag { "yes" } else { "no" }.into(),
             binding_verdict,
             if not_found { "yes" } else { "no" }.into(),
+            mutated_occurrence.to_string(),
         ]);
     }
 
-    let mut csv = vec!["task_id,class,original_raw,mutated_raw,detected,value_flag,binding_verdict,token_not_found".to_string()];
+    let mut miss_bindings: BTreeMap<String, (usize, usize, usize)> = BTreeMap::new();
+    for row in &rows {
+        if row[4] == "no" {
+            let entry = miss_bindings.entry(row[1].clone()).or_default();
+            entry.0 += 1;
+            if row[6] == "supported" { entry.1 += 1; }
+            if row[6] == "value-only" { entry.2 += 1; }
+        }
+    }
+
+    let mut csv = vec!["task_id,class,original_raw,mutated_raw,detected,value_flag,binding_verdict,token_not_found,mutated_occurrence".to_string()];
     for r in &rows {
         csv.push(r.iter().map(|s| csv_field(s)).collect::<Vec<_>>().join(","));
     }
@@ -156,24 +174,27 @@ fn experiment_mutant_detection() {
         for (i, r) in rows.iter().enumerate() {
             if r[1] == *class && r[4] == "no" && shown < 5 {
                 report.push(format!("- claim {} -> {}, binding {}", r[2], r[3], r[6]));
-                report.push(format!("  task {} (row {})", r[0], i + 1));
+                report.push(format!("  task {} (CSV line {})", r[0], i + 2));
                 shown += 1;
             }
         }
         if shown == 0 { report.push("None.".into()); }
     }
     report.push(String::new());
+    report.push("## Miss binding verdicts".into());
+    report.push(String::new());
+    report.push("| Class | Misses | Supported | Value-only |".into());
+    report.push("|---|---:|---:|---:|".into());
+    for (class, (misses, supported, value_only)) in &miss_bindings {
+        report.push(format!("| {class} | {misses} | {supported} | {value_only} |"));
+    }
+    report.push(String::new());
     report.push(
         "Interpretation. These are deterministic coverage probes, not human-error accuracy.\n\
-         Period detection improved after adding clause-level period inheritance to\n\
-         prose facts, but 8 of 17 swaps remain undetected; those cases need per-claim\n\
-         review and are not claimed as covered. Sign misses are expected where\n\
-         both-signed decline facts make\n\
-         the flip equivalent by design. Several value misses occur because the mutated\n\
-         number equals another number already present in the evidence pack, for example\n\
-         6.23 changed to 6.42 where 6.42 is a listed net-profit value; the checker then\n\
-         reports a value match. Scope and unit misses largely occur where the fact or\n\
-         the claim gives no comparable cue and binding abstains with value-only.\n\
+         Sign misses can occur where both-signed decline facts make the flip equivalent\n\
+         by design. Value misses can occur when the mutated number equals another number\n\
+         already present in the evidence pack. Scope and unit misses must be interpreted\n\
+         from the binding-verdict table above; they are not assumed to be abstentions.\n\
          No claim about human detection follows from these rates."
             .into(),
     );

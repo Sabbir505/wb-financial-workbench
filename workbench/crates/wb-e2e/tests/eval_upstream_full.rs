@@ -2,9 +2,9 @@
 //!
 //! Only the 16 `llm_written` briefs contain numeric claims. The 50
 //! `explicit_blank` briefs are asserted to have none. Both frozen input shapes
-//! are accepted: the original 7 `.evidence.json` packs carry deterministic
-//! metrics; the 59 new `.bundle.json` files are frozen ContextBundles with
-//! announcement prose only.
+//! are accepted. The full package has 7 `.evidence.json` packs and 59 bundles;
+//! the 16 scored briefs use 6 evidence packs and 10 bundles, and all 16 supply
+//! deterministic metrics plus announcement summary/excerpt text.
 //!
 //! Run: cargo test --offline -p wb-e2e --test eval_upstream_full -- --nocapture
 

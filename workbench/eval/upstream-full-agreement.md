@@ -9,9 +9,9 @@ Source: `report(1)/report/` (66 briefs). Scorer:
 16 `llm_written` briefs contain 141 numeric claims in INFERENCE. The 50
 `explicit_blank` briefs were asserted to contain zero numeric claims and are
 excluded from every detection-rate denominator. Facts come from the frozen
-inputs only: the 7 original `.evidence.json` packs carry deterministic metrics,
-the 9 new `.bundle.json` files carry announcement prose only. The brief's
-CALCULATION section is never passed to the checker.
+inputs only: the scored set contains 6 `.evidence.json` packs and 10 bundles, and
+all 16 supply deterministic metrics plus announcement summary/excerpt text. The
+brief's CALCULATION section is never passed to the checker.
 
 ## Result
 

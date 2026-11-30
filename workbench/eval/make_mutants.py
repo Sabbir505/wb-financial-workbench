@@ -1,13 +1,12 @@
-"""Generate subtle claim mutants from the 141 scored upstream claims.
+"""Generate claim-level mutants from the 141 scored upstream claims.
 
-Each mutant changes one property of one claim: value magnitude, period, scope,
-unit/scale or sign. The evidence pack is left unchanged. The Rust harness
-exp_mutants.rs runs the checker on each mutated inference and records whether
-the checker flagged that claim.
-
-Run: python workbench/eval/make_mutants.py
+Every mutation is anchored to an exact numeric-token occurrence, not a substring.
+The Rust harness scores the same mutated-token occurrence.
 """
-import csv, json, os, re
+import csv
+import json
+import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PKG = os.path.join(ROOT, 'report(1)', 'report')
@@ -17,11 +16,11 @@ OUT = os.path.join(ROOT, 'workbench', 'eval', 'mutants.json')
 rows = list(csv.DictReader(open(SHEET, encoding='utf-8')))
 assert len(rows) == 141, len(rows)
 
+
 def inference_for(task_id):
-    p = os.path.join(PKG, 'briefs', f'{task_id}.brief.md')
-    lines = open(p, encoding='utf-8').read().splitlines()
+    path = os.path.join(PKG, 'briefs', f'{task_id}.brief.md')
     out, active = [], False
-    for line in lines:
+    for line in open(path, encoding='utf-8').read().splitlines():
         if line.startswith('## '):
             active = '推断' in line or 'INFERENCE' in line
             continue
@@ -29,27 +28,45 @@ def inference_for(task_id):
             out.append(line)
     return '\n'.join(out)
 
+
 def sentence_span(text, pos):
     boundaries = '。；;，,\n'
-    starts = [text.rfind(c, 0, pos) for c in boundaries]
-    start = max(starts) + 1
+    start = max(text.rfind(c, 0, pos) for c in boundaries) + 1
     ends = [text.find(c, pos) for c in boundaries if text.find(c, pos) != -1]
     end = min(ends) if ends else len(text)
     return start, end + 1 if end < len(text) else end
 
+
+def token_pattern(raw):
+    return re.compile(r'(?<![\d.])' + re.escape(raw) + r'(?![\d.])')
+
+
+def occurrence_of(text, raw, wanted):
+    matches = list(token_pattern(raw).finditer(text))
+    if wanted >= len(matches):
+        return None
+    return matches[wanted].start(), matches[wanted].end()
+
+
+texts = {}
+seen = {}
 mutants = []
 skips = []
 for row in rows:
     task_id = row['task_id']
     raw = row['claim_raw']
-    text = inference_for(task_id)
-    pos = text.find(raw)
-    if pos < 0:
-        skips.append((task_id, raw, 'claim token not found in INFERENCE'))
+    text = texts.setdefault(task_id, inference_for(task_id))
+    key = (task_id, raw)
+    occurrence = seen.get(key, 0)
+    seen[key] = occurrence + 1
+    span = occurrence_of(text, raw, occurrence)
+    if span is None:
+        skips.append((task_id, raw, f'exact token occurrence {occurrence} not found'))
         continue
-    s, e = sentence_span(text, pos)
-    sentence = text[s:e]
-    is_pct = pos + len(raw) < len(text) and text[pos + len(raw)] == '%'
+    pos, token_end = span
+    start, end = sentence_span(text, pos)
+    sentence = text[start:end]
+    is_pct = token_end < len(text) and text[token_end] == '%'
     sign = '-' if raw.startswith('-') else ('+' if raw.startswith('+') else '')
     number = raw.lstrip('+-').replace(',', '')
     try:
@@ -59,43 +76,48 @@ for row in rows:
         continue
     decimals = len(number.split('.')[1]) if '.' in number else 0
 
-    def make(kind, mutated_raw, mutated_sentence):
-        mutated_text = text[:s] + mutated_sentence + text[e:]
+    def add(kind, mutated_raw, mutated_sentence):
+        mutated_text = text[:start] + mutated_sentence + text[end:]
+        mutated_occurrence = occurrence_of(mutated_text, mutated_raw, 0)
+        if mutated_occurrence is None:
+            skips.append((task_id, raw, f'mutated token {mutated_raw} not found'))
+            return
+        # Count earlier equal tokens so the Rust harness selects the same span.
+        wanted = len(list(token_pattern(mutated_raw).finditer(mutated_text, 0, mutated_occurrence[0])))
         mutants.append({
-            'task_id': task_id, 'original_raw': raw, 'mutated_raw': mutated_raw,
-            'class': kind, 'expected': 'flag', 'inference': mutated_text,
+            'task_id': task_id,
+            'original_raw': raw,
+            'mutated_raw': mutated_raw,
+            'class': kind,
+            'mutated_occurrence': wanted,
+            'inference': mutated_text,
         })
 
-    # 1. Value magnitude: +3% for amounts, +2 percentage points for percentages.
     new_value = value + 2.0 if is_pct else value * 1.03
     new_number = f'{new_value:.{decimals}f}'
-    make('value', sign + new_number, sentence[:pos - s] + sign + new_number + sentence[pos - s + len(raw):])
+    add('value', sign + new_number, sentence[:pos - start] + sign + new_number + sentence[token_end - start:])
 
-    # 2. Period: Q3 to Q2 in the same sentence, if such a cue exists.
     if 'Q3' in sentence:
-        make('period', raw, sentence.replace('Q3', 'Q2', 1))
+        add('period', raw, sentence.replace('Q3', 'Q2', 1))
     else:
         skips.append((task_id, raw, 'no Q3 cue in sentence'))
 
-    # 3. Scope: swap a scope word in the same sentence, if present.
     if '合并' in sentence:
-        make('scope', raw, sentence.replace('合并', '母公司', 1))
+        add('scope', raw, sentence.replace('合并', '母公司', 1))
     elif '归母' in sentence:
-        make('scope', raw, sentence.replace('归母', '合并', 1))
+        add('scope', raw, sentence.replace('归母', '合并', 1))
     else:
         skips.append((task_id, raw, 'no scope cue in sentence'))
 
-    # 4. Unit/scale: swap 万元/亿元 in the same sentence, if present.
     if '万元' in sentence:
-        make('unit_scale', raw, sentence.replace('万元', '亿元', 1))
+        add('unit_scale', raw, sentence.replace('万元', '亿元', 1))
     elif '亿元' in sentence:
-        make('unit_scale', raw, sentence.replace('亿元', '万元', 1))
+        add('unit_scale', raw, sentence.replace('亿元', '万元', 1))
     else:
         skips.append((task_id, raw, 'no unit cue in sentence'))
 
-    # 5. Sign: flip a leading sign or add one.
     flipped = number if raw.startswith('-') else '-' + number
-    make('sign', flipped, sentence[:pos - s] + flipped + sentence[pos - s + len(raw):])
+    add('sign', flipped, sentence[:pos - start] + flipped + sentence[token_end - start:])
 
 with open(OUT, 'w', encoding='utf-8') as f:
     json.dump(mutants, f, ensure_ascii=False, indent=2)
