@@ -346,6 +346,48 @@ pub struct Methodology {
     pub validation: ValidationInfo,
 }
 
+/// Deterministic metrics (`GET /financial/indicators/{object_id}`). The map is
+/// kept as JSON values because the upstream service mixes numbers and flags
+/// such as `deducted_lte`.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct FinancialIndicators {
+    #[serde(default)]
+    pub object_id: String,
+    #[serde(default)]
+    pub period: String,
+    #[serde(default)]
+    pub unit: String,
+    #[serde(default)]
+    pub source: String,
+    #[serde(default)]
+    pub as_of: String,
+    #[serde(default)]
+    pub metrics: BTreeMap<String, Value>,
+}
+
+/// One announcement row (`GET /financial/reports/{object_id}`). The upstream
+/// fixture returns a single object; the contract allows a list, so the client
+/// accepts both.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct FinancialReport {
+    #[serde(default)]
+    pub event_id: String,
+    #[serde(default)]
+    pub title: String,
+    #[serde(default)]
+    pub event_date: String,
+    #[serde(default)]
+    pub object_id: String,
+    #[serde(default)]
+    pub event_type: String,
+    #[serde(default)]
+    pub source_url: String,
+    #[serde(default)]
+    pub content_excerpt: String,
+    #[serde(default)]
+    pub object_version: String,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Stock {
     pub object_id: String,

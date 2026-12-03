@@ -163,6 +163,9 @@ pub struct Strings {
     pub evidence_excerpt: &'static str,
     pub evidence_announcement: &'static str,
     pub evidence_methodology: &'static str,
+    pub evidence_metrics: &'static str,
+    pub evidence_reports: &'static str,
+    pub reminders_title: &'static str,
     pub history_title: &'static str,
 
     pub sec_fact: &'static str,
@@ -385,6 +388,9 @@ pub const ZH: Strings = Strings {
     evidence_excerpt: "excerpt（公告摘录）",
     evidence_announcement: "公告（ContextBundle 快照）",
     evidence_methodology: "methodology（口径与版本）",
+    evidence_metrics: "确定性指标（/financial/indicators）",
+    evidence_reports: "公告报告（/financial/reports）",
+    reminders_title: "待处理提醒",
     history_title: "过程时间线",
 
     sec_fact: "事实 FACT",
@@ -605,6 +611,9 @@ pub const EN: Strings = Strings {
     evidence_excerpt: "excerpt (announcement)",
     evidence_announcement: "Announcement (ContextBundle snapshot)",
     evidence_methodology: "methodology (calibration & versions)",
+    evidence_metrics: "Deterministic metrics (/financial/indicators)",
+    evidence_reports: "Announcement reports (/financial/reports)",
+    reminders_title: "Pending reminders",
     history_title: "Process timeline",
 
     sec_fact: "FACT",

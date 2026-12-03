@@ -68,6 +68,27 @@ fn fixture() -> (
 }
 
 #[test]
+fn financial_routes_serve_metrics_and_reports() {
+    let (_tmp, _cfg, _server, client, _vault) = fixture();
+
+    let indicators = client.get_financial_indicators("S300806").unwrap();
+    assert_eq!(indicators.object_id, "S300806");
+    assert_eq!(indicators.period, "2026Q4");
+    assert!(indicators.metrics.contains_key("net_profit"));
+    assert!(indicators.metrics.contains_key("deducted_lte"));
+
+    let reports = client.get_financial_reports("S300806").unwrap();
+    assert_eq!(reports.len(), 1);
+    assert!(!reports[0].title.is_empty());
+    assert!(reports[0].source_url.contains("cninfo"));
+
+    match client.get_financial_indicators("S000000") {
+        Err(ResearchError::NotFound(_)) => {}
+        other => panic!("expected a typed 404, got {other:?}"),
+    }
+}
+
+#[test]
 fn revise_rejects_a_new_untraceable_number() {
     let (_tmp, _cfg, _server, client, vault) = fixture();
     let before = vault.read_brief(REVISE).unwrap();

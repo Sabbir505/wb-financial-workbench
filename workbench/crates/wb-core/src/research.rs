@@ -3,8 +3,8 @@
 //! timeout and structured errors; write calls respect the approval policy.
 
 use crate::model::{
-    ConflictBody, ContextBundle, Evidence, Methodology, ReviewReceipt, ReviewRequest, Stock,
-    TaskDetail, TaskSummary,
+    ConflictBody, ContextBundle, Evidence, FinancialIndicators, FinancialReport, Methodology,
+    ReviewReceipt, ReviewRequest, Stock, TaskDetail, TaskSummary,
 };
 use std::time::Duration;
 
@@ -256,6 +256,33 @@ impl ResearchClient {
         let v = self.get_json(&format!("/audit/{task_id}/methodology"))?;
         serde_json::from_value(v)
             .map_err(|e| ResearchError::Transport(format!("methodology shape: {e}")))
+    }
+
+    /// F11: deterministic metrics for the announcement company.
+    pub fn get_financial_indicators(
+        &self,
+        object_id: &str,
+    ) -> Result<FinancialIndicators, ResearchError> {
+        let v = self.get_json(&format!("/financial/indicators/{}", urlencode(object_id)))?;
+        serde_json::from_value(v)
+            .map_err(|e| ResearchError::Transport(format!("indicators shape: {e}")))
+    }
+
+    /// F11: announcement rows for the company. The fixture returns one object,
+    /// while the contract describes a list; accept both shapes.
+    pub fn get_financial_reports(
+        &self,
+        object_id: &str,
+    ) -> Result<Vec<FinancialReport>, ResearchError> {
+        let v = self.get_json(&format!("/financial/reports/{}", urlencode(object_id)))?;
+        if v.is_array() {
+            serde_json::from_value(v)
+                .map_err(|e| ResearchError::Transport(format!("reports shape: {e}")))
+        } else {
+            serde_json::from_value::<FinancialReport>(v)
+                .map(|r| vec![r])
+                .map_err(|e| ResearchError::Transport(format!("report shape: {e}")))
+        }
     }
 
     pub fn stocks_search(&self, q: &str) -> Result<Vec<Stock>, ResearchError> {

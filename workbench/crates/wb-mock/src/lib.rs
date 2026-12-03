@@ -47,6 +47,10 @@ struct TaskRecord {
     explanation: Value,
     evidence: Evidence,
     methodology: Value,
+    /// Frozen announcement row for `/financial/reports/{object_id}`.
+    report: Value,
+    /// Deterministic metrics for `/financial/indicators/{object_id}`.
+    indicators: Value,
     priority: &'static str,
     arm: Option<ResearchArm>,
     announcement_company: Option<EntityRef>,
@@ -204,6 +208,9 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
         };
         let mut methodology = read_json(dir, "audit_methodology.response.json")?;
         methodology["task_id"] = json!(tid.clone());
+        let report = read_json(dir, report_file)?;
+        let indicators_file = report_file.replace("financial_reports", "financial_indicators");
+        let indicators = read_json(dir, &indicators_file).unwrap_or(Value::Null);
         tasks.insert(
             tid,
             TaskRecord {
@@ -211,6 +218,8 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
                 explanation,
                 evidence,
                 methodology,
+                report,
+                indicators,
                 priority,
                 arm: Some(arm),
                 announcement_company,
@@ -306,6 +315,8 @@ fn load_state(cfg: &MockConfig) -> Result<State, String> {
                 explanation: Value::Null,
                 evidence: Evidence::default(),
                 methodology,
+                report: Value::Null,
+                indicators: Value::Null,
                 priority,
                 arm: None,
                 announcement_company: None,
@@ -623,6 +634,45 @@ fn handle(state: &Arc<Mutex<State>>, mut request: Request) {
             let filter = query_param(&query, "status");
             let list: Vec<TaskSummary> = queue(&s, filter.as_deref());
             json_response(request, 200, serde_json::to_value(list).unwrap());
+        }
+        (Method::Get, p) if p.starts_with("/api/financial/indicators/") => {
+            let oid = p.trim_start_matches("/api/financial/indicators/");
+            let s = state.lock().unwrap();
+            match s
+                .tasks
+                .values()
+                .find(|r| r.detail.object_id == oid && !r.indicators.is_null())
+            {
+                Some(rec) => json_response(request, 200, rec.indicators.clone()),
+                None => json_response(
+                    request,
+                    404,
+                    json!({"ok": false, "status": 404, "message": "indicators not found"}),
+                ),
+            }
+        }
+        (Method::Get, p) if p.starts_with("/api/financial/reports/") => {
+            let oid = p.trim_start_matches("/api/financial/reports/");
+            let s = state.lock().unwrap();
+            match s
+                .tasks
+                .values()
+                .find(|r| r.detail.object_id == oid && !r.report.is_null())
+            {
+                Some(rec) => {
+                    let body = if rec.report.is_array() {
+                        rec.report.clone()
+                    } else {
+                        json!([rec.report.clone()])
+                    };
+                    json_response(request, 200, body)
+                }
+                _ => json_response(
+                    request,
+                    404,
+                    json!({"ok": false, "status": 404, "message": "reports not found"}),
+                ),
+            }
         }
         (Method::Get, p) if p.starts_with("/api/analysis/") && p.ends_with("/explanation") => {
             let tid = p

@@ -5,7 +5,8 @@
 //! • Hairline borders only for structure and inputs; lists are transparent rows with hover lift
 
 use gpui::{
-    div, px, Animation, AnimationExt as _, Hsla, IntoElement, ParentElement, SharedString, Styled,
+    div, px, Animation, AnimationExt as _, ElementId, Hsla, IntoElement, ParentElement,
+    SharedString, Styled,
 };
 use std::time::Duration;
 
@@ -156,6 +157,37 @@ pub fn spinner(color: Hsla, size: f32) -> impl IntoElement {
                 el.child(FRAMES[i].to_string())
             },
         )
+}
+
+/// Entrance fade, 0 → 1 over `dur_ms`.
+///
+/// gpui keys animation state by `ElementId`, so `id` decides when the fade
+/// runs again: pass a value that changes with the surface (a nav epoch, a task
+/// id, a toast sequence number). Reusing a constant id means the element fades
+/// once per window lifetime and then snaps in forever after.
+pub fn fade_in(id: impl Into<ElementId>, el: gpui::Div, dur_ms: u64) -> impl IntoElement {
+    el.with_animation(
+        id,
+        Animation::new(Duration::from_millis(dur_ms)).with_easing(ease_out_cubic),
+        |el, delta| el.opacity(delta),
+    )
+}
+
+/// Fade + settle: opacity rises and the element slides up 8px by tightening
+/// its top margin. Absolute overlays (menus) animate without reflowing their
+/// siblings; in-flow surfaces should use [`fade_in`] instead, because margin
+/// changes re-layout every frame.
+pub fn rise_in(id: impl Into<ElementId>, el: gpui::Div, dur_ms: u64) -> impl IntoElement {
+    el.with_animation(
+        id,
+        Animation::new(Duration::from_millis(dur_ms)).with_easing(ease_out_cubic),
+        |el, delta| el.opacity(delta).mt(px(-8.0 * (1.0 - delta))),
+    )
+}
+
+/// Cubic ease-out — fast start, gentle settle. Fluent's standard curve.
+fn ease_out_cubic(t: f32) -> f32 {
+    1.0 - (1.0 - t).powi(3)
 }
 
 // ---------------------------------------------------------------- compat aliases

@@ -511,25 +511,18 @@ impl Workspace {
         panel.child(body)
     }
 
-    pub fn cutoff_badge(&self, data_cutoff: &str, _source_version: &str) -> gpui::Div {
+    pub fn cutoff_badge(&self, data_cutoff: &str, source_version: &str) -> gpui::Div {
         let ts = i18n::strings(self.lang);
-        let stale = chrono::NaiveDateTime::parse_from_str(data_cutoff, "%Y-%m-%dT%H:%M:%S")
-            .ok()
-            .map(|t| (chrono::Local::now().naive_local() - t).num_hours() > 72)
-            .unwrap_or(false);
-        let prefix = match self.lang {
-            Lang::Zh => "数据截止 ",
-            Lang::En => "data cutoff ",
-        };
-        let label = format!(
-            "{prefix}{data_cutoff}{}",
-            if stale { ts.cutoff_stale } else { "" }
-        );
+        let now = chrono::Local::now().naive_local();
+        let (label, stale) = cutoff_label(self.lang, data_cutoff, source_version, now);
         div()
             .text_size(px(11.0))
             .font_family(FONT_MONO)
             .text_color(if stale { c(AMBER) } else { c(FG3) })
-            .child(label)
+            .child(format!(
+                "{label}{}",
+                if stale { ts.cutoff_stale } else { "" }
+            ))
     }
 
     /// Frontmatter (I2 contract) as quiet key-value rows, not chips. The IDs
@@ -1325,6 +1318,76 @@ impl Workspace {
         sec
     }
 
+    /// F11: deterministic metrics fetched from `/financial/indicators`.
+    fn metrics_block(&self, ind: &wb_core::model::FinancialIndicators) -> gpui::Div {
+        let ts = i18n::strings(self.lang);
+        let meta = [ind.period.as_str(), ind.unit.as_str(), ind.as_of.as_str()]
+            .into_iter()
+            .filter(|s| !s.trim().is_empty())
+            .collect::<Vec<_>>()
+            .join(" · ");
+        let mut block = div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .child(div().text_size(px(11.0)).text_color(c(DIM)).child(ts.evidence_metrics));
+        if !meta.is_empty() {
+            block = block.child(div().text_size(px(11.0)).text_color(c(FG3)).child(meta));
+        }
+        for (name, value) in &ind.metrics {
+            block = block.child(
+                div()
+                    .flex()
+                    .flex_row()
+                    .justify_between()
+                    .gap_2()
+                    .child(
+                        div()
+                            .text_size(px(12.0))
+                            .font_family(FONT_MONO)
+                            .text_color(c(FG2))
+                            .child(name.clone()),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(12.0))
+                            .font_family(FONT_MONO)
+                            .text_color(c(FG))
+                            .child(fmt_value(value)),
+                    ),
+            );
+        }
+        block
+    }
+
+    /// F11: announcement rows fetched from `/financial/reports`.
+    fn reports_block(&self, reports: &[wb_core::model::FinancialReport]) -> gpui::Div {
+        let ts = i18n::strings(self.lang);
+        let mut block = div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .child(div().text_size(px(11.0)).text_color(c(DIM)).child(ts.evidence_reports));
+        for r in reports {
+            let label = if r.event_date.is_empty() {
+                r.title.clone()
+            } else {
+                format!("{} · {}", r.event_date, r.title)
+            };
+            block = block.child(div().text_size(px(12.0)).text_color(c(FG)).child(label));
+            if !r.source_url.is_empty() {
+                block = block.child(
+                    div()
+                        .text_size(px(11.0))
+                        .font_family(FONT_MONO)
+                        .text_color(c(ACCENT))
+                        .child(r.source_url.clone()),
+                );
+            }
+        }
+        block
+    }
+
     // ------------------------------------------------------- evidence drawer
 
     pub fn render_evidence_panel(
@@ -1430,6 +1493,12 @@ impl Workspace {
                             .child(ctx.announcement.summary.clone()),
                     ),
             );
+        }
+        if let Some(ind) = &self.indicators {
+            panel = panel.child(self.metrics_block(ind));
+        }
+        if !self.financial_reports.is_empty() {
+            panel = panel.child(self.reports_block(&self.financial_reports));
         }
         if let Some(m) = &self.methodology {
             let mut mdiv = div().flex().flex_col().gap_1().child(
@@ -1917,4 +1986,65 @@ fn fmt_value(v: &serde_json::Value) -> String {
 /// checking by eye.
 fn fmt_num(v: f64) -> String {
     wb_core::guardrail::trim_float(v).to_string()
+}
+
+/// F3: one label for the pinned cutoff badge. `stale` drives the amber state;
+/// the label always carries the source version when the service supplies one.
+pub fn cutoff_label(
+    lang: Lang,
+    data_cutoff: &str,
+    source_version: &str,
+    now: chrono::NaiveDateTime,
+) -> (String, bool) {
+    let stale = chrono::NaiveDateTime::parse_from_str(data_cutoff, "%Y-%m-%dT%H:%M:%S")
+        .ok()
+        .map(|t| (now - t).num_hours() > 72)
+        .unwrap_or(false);
+    let prefix = match lang {
+        Lang::Zh => "数据截止 ",
+        Lang::En => "data cutoff ",
+    };
+    let src = if source_version.trim().is_empty() {
+        String::new()
+    } else {
+        format!(" · src {source_version}")
+    };
+    (format!("{prefix}{data_cutoff}{src}"), stale)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn at(value: &str) -> chrono::NaiveDateTime {
+        chrono::NaiveDateTime::parse_from_str(value, "%Y-%m-%dT%H:%M:%S").unwrap()
+    }
+
+    #[test]
+    fn cutoff_badge_carries_source_version_and_staleness() {
+        let (label, stale) = cutoff_label(
+            Lang::En,
+            "2026-11-02T07:12:33",
+            "20261029-1225636931",
+            at("2026-11-06T12:00:00"),
+        );
+        assert!(label.contains("src 20261029-1225636931"));
+        assert!(stale, "more than 72 hours old");
+
+        let (fresh, stale) = cutoff_label(
+            Lang::En,
+            "2026-11-06T07:12:33",
+            "",
+            at("2026-11-06T12:00:00"),
+        );
+        assert!(!fresh.contains("src "));
+        assert!(!stale);
+    }
+
+    #[test]
+    fn metric_values_keep_numbers_and_flags() {
+        assert_eq!(fmt_value(&serde_json::json!(0.669378)), "0.669378");
+        assert_eq!(fmt_value(&serde_json::json!(true)), "true");
+        assert_eq!(fmt_value(&serde_json::json!("2026Q4")), "2026Q4");
+    }
 }

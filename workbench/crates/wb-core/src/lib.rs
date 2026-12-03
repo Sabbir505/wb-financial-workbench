@@ -28,6 +28,7 @@ pub mod llm;
 pub mod model;
 pub mod presummary;
 pub mod provenance;
+pub mod reminders;
 pub mod research;
 pub mod state;
 pub mod structural;

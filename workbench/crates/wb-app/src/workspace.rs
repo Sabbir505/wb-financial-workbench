@@ -109,6 +109,13 @@ pub struct Workspace {
     pub vault: Arc<Vault>,
     pub audit: Arc<AuditLog>,
     pub view: ViewKind,
+    /// Bumped on every view switch. The main pane's entrance fade is keyed by
+    /// this value, so each switch starts a fresh animation instead of reusing
+    /// the finished one from the previous visit.
+    pub nav_epoch: u64,
+    /// Bumped when the shortcuts overlay opens, so its entrance fade restarts
+    /// on every open instead of reusing the finished animation.
+    pub modal_epoch: u64,
 
     pub queue: Vec<TaskSummary>,
     pub queue_error: Option<String>,
@@ -141,6 +148,10 @@ pub struct Workspace {
     pub context: Option<ContextBundle>,
     pub evidence: Option<Evidence>,
     pub methodology: Option<Methodology>,
+    /// F11: deterministic metrics from `/financial/indicators`.
+    pub indicators: Option<wb_core::model::FinancialIndicators>,
+    /// F11: announcement rows from `/financial/reports`.
+    pub financial_reports: Vec<wb_core::model::FinancialReport>,
     pub guardrail: Option<Guardrail>,
     /// Advisory direct/transmission entity-frame verdict; never numeric acceptance.
     pub metadata_report: Option<MetadataReport>,
@@ -180,6 +191,9 @@ pub struct Workspace {
 
     pub webhook_rx: Option<Receiver<WebhookEvent>>,
     pub webhook_port: u16,
+    /// F9: one persistent reminder per webhook task, acknowledged on open.
+    pub reminders: Arc<wb_core::reminders::ReminderStore>,
+    pub reminder_rows: Vec<wb_core::reminders::Reminder>,
     pub service_ok: Option<bool>,
     pub last_refresh: Option<String>,
 }
@@ -200,6 +214,10 @@ impl Workspace {
         ));
         let vault = Arc::new(Vault::new(cfg.vault_root.clone()));
         let audit = Arc::new(AuditLog::at(cfg.data_dir.join("reviews.jsonl")));
+        let reminders = Arc::new(wb_core::reminders::ReminderStore::at(
+            cfg.data_dir.join("reminders.json"),
+        ));
+        let reminder_rows = reminders.pending();
 
         // I1 webhook listener; fall back to an ephemeral port when busy.
         let (listener, rx) = match WebhookListener::start(cfg.webhook_port) {
@@ -225,6 +243,8 @@ impl Workspace {
             vault,
             audit,
             view: initial_view.unwrap_or(ViewKind::Inbox),
+            nav_epoch: 0,
+            modal_epoch: 0,
             queue: Vec::new(),
             queue_error: None,
             loading_queue: false,
@@ -245,6 +265,8 @@ impl Workspace {
             context: None,
             evidence: None,
             methodology: None,
+            indicators: None,
+            financial_reports: Vec::new(),
             guardrail: None,
             metadata_report: None,
             structural: None,
@@ -267,6 +289,8 @@ impl Workspace {
             menu_anchor_x: px(0.0),
             webhook_rx: Some(rx),
             webhook_port,
+            reminders,
+            reminder_rows,
             service_ok: None,
             last_refresh: None,
         };
@@ -343,6 +367,7 @@ impl Workspace {
                 ws.toasts
                     .retain(|t| t.at.elapsed() < Duration::from_secs(6));
                 expired_toasts = ws.toasts.len() != before;
+                let now = chrono::Local::now().format("%Y-%m-%dT%H:%M:%S").to_string();
                 for ev in &new_events {
                     let ts = i18n::strings(ws.lang);
                     ws.push_toast(
@@ -350,6 +375,10 @@ impl Workspace {
                         ToastKind::Info,
                         cx,
                     );
+                    let _ = ws.reminders.record(ev, &now);
+                }
+                if !new_events.is_empty() {
+                    ws.reminder_rows = ws.reminders.pending();
                 }
                 had_webhook = !new_events.is_empty();
             })
@@ -365,6 +394,18 @@ impl Workspace {
             }
         })
         .detach();
+    }
+
+    /// Single entry point for view switches. Bumps `nav_epoch` so the pane's
+    /// entrance fade restarts, and clears the transient hover state that
+    /// belongs to the previous view.
+    pub fn set_view(&mut self, view: ViewKind, cx: &mut Context<Self>) {
+        if self.view != view {
+            self.view = view;
+            self.nav_epoch = self.nav_epoch.wrapping_add(1);
+            self.hovered_violation = None;
+        }
+        cx.notify();
     }
 
     pub fn push_toast(&mut self, text: String, kind: ToastKind, cx: &mut Context<Self>) {
@@ -445,6 +486,12 @@ impl Workspace {
         self.context = None;
         self.evidence = None;
         self.methodology = None;
+        self.indicators = None;
+        self.financial_reports.clear();
+        // F9: opening the task is the acknowledgement. The record stays in the
+        // store, but it no longer sits in the pending strip.
+        let _ = self.reminders.acknowledge(task_id);
+        self.reminder_rows = self.reminders.pending();
         self.guardrail = None;
         self.metadata_report = None;
         self.structural = None;
@@ -466,10 +513,17 @@ impl Workspace {
                 .background_executor()
                 .spawn(async move {
                     let detail = client.get_task(&tid2);
+                    let (indicators, reports) = match &detail {
+                        Ok(d) => (
+                            client.get_financial_indicators(&d.object_id).ok(),
+                            client.get_financial_reports(&d.object_id).unwrap_or_default(),
+                        ),
+                        Err(_) => (None, Vec::new()),
+                    };
                     let context = client.get_context(&tid2);
                     let evidence = client.get_evidence(&tid2);
                     let methodology = client.get_methodology(&tid2);
-                    (detail, context, evidence, methodology)
+                    (detail, context, evidence, methodology, indicators, reports)
                 })
                 .await;
             this.update(cx, |ws, cx| {
@@ -480,7 +534,7 @@ impl Workspace {
                 {
                     return;
                 }
-                let (detail, context, evidence, methodology) = bundle;
+                let (detail, context, evidence, methodology, indicators, reports) = bundle;
                 match detail {
                     Ok(mut d) => {
                         // Guardrail input: deterministic metrics + free-text evidence
@@ -557,6 +611,8 @@ impl Workspace {
                         if let Ok(ev) = evidence {
                             ws.evidence = Some(ev);
                         }
+                        ws.indicators = indicators;
+                        ws.financial_reports = reports;
                         if let Ok(m) = methodology {
                             ws.methodology = Some(m);
                         }
@@ -1273,7 +1329,11 @@ impl Workspace {
                 .flex_col()
                 .flex_1()
                 .min_h_0()
-                .child(self.render_shortcuts_modal(window, cx))
+                .child(fade_in(
+                    ("shortcuts", self.modal_epoch),
+                    self.render_shortcuts_modal(window, cx),
+                    160,
+                ))
                 .into_any_element()
         } else {
             match self.view {
@@ -1416,6 +1476,16 @@ impl Workspace {
             }
         };
 
+        // A view switch rebuilds the pane; keying the fade by nav_epoch makes
+        // the new pane arrive instead of snapping in. Element ids are the
+        // animation state in gpui, so a constant id would animate only once.
+        let main_pane: gpui::AnyElement = fade_in(
+            ("pane", self.nav_epoch),
+            div().flex().flex_col().flex_1().min_h_0().child(main_pane),
+            180,
+        )
+        .into_any_element();
+
         div()
             .id("root")
             .size_full()
@@ -1462,24 +1532,19 @@ impl Workspace {
                 }
             }))
             .on_action(cx.listener(|ws, _: &ShowInbox, _w, cx| {
-                ws.view = ViewKind::Inbox;
-                cx.notify();
+                ws.set_view(ViewKind::Inbox, cx);
             }))
             .on_action(cx.listener(|ws, _: &ShowLibrary, _w, cx| {
-                ws.view = ViewKind::Library;
-                cx.notify();
+                ws.set_view(ViewKind::Library, cx);
             }))
             .on_action(cx.listener(|ws, _: &ShowQuadrant, _w, cx| {
-                ws.view = ViewKind::Quadrant;
-                cx.notify();
+                ws.set_view(ViewKind::Quadrant, cx);
             }))
             .on_action(cx.listener(|ws, _: &ShowAudit, _w, cx| {
-                ws.view = ViewKind::AuditTrail;
-                cx.notify();
+                ws.set_view(ViewKind::AuditTrail, cx);
             }))
             .on_action(cx.listener(|ws, _: &ShowAnalytics, _w, cx| {
-                ws.view = ViewKind::Analytics;
-                cx.notify();
+                ws.set_view(ViewKind::Analytics, cx);
             }))
             .on_action(cx.listener(|ws, _: &ToggleChat, _w, cx| {
                 ws.chat_toggle(cx);
@@ -1711,14 +1776,17 @@ impl Workspace {
                             "copy" => ws.menu_forward_cut_copy(false, window, cx),
                             "paste" => ws.menu_forward_paste(window, cx),
                             "selall" => ws.menu_forward_select_all(window, cx),
-                            "v-inbox" => ws.view = ViewKind::Inbox,
-                            "v-library" => ws.view = ViewKind::Library,
-                            "v-quadrant" => ws.view = ViewKind::Quadrant,
-                            "v-audit" => ws.view = ViewKind::AuditTrail,
-                            "v-analytics" => ws.view = ViewKind::Analytics,
+                            "v-inbox" => ws.set_view(ViewKind::Inbox, cx),
+                            "v-library" => ws.set_view(ViewKind::Library, cx),
+                            "v-quadrant" => ws.set_view(ViewKind::Quadrant, cx),
+                            "v-audit" => ws.set_view(ViewKind::AuditTrail, cx),
+                            "v-analytics" => ws.set_view(ViewKind::Analytics, cx),
                             "chat" => ws.chat_toggle(cx),
                             "lang" => ws.toggle_language(cx),
-                            "shortcuts" => ws.show_shortcuts = true,
+                            "shortcuts" => {
+                                ws.show_shortcuts = true;
+                                ws.modal_epoch = ws.modal_epoch.wrapping_add(1);
+                            }
                             "about" => {
                                 let ts = i18n::strings(ws.lang);
                                 ws.push_toast(ts.about_text.to_string(), ToastKind::Info, cx);
@@ -1875,6 +1943,9 @@ impl Workspace {
             .child(
                 self.button("?", Btn::Ghost, None, _w, cx, |ws, _e, _w, cx| {
                     ws.show_shortcuts = !ws.show_shortcuts;
+                    if ws.show_shortcuts {
+                        ws.modal_epoch = ws.modal_epoch.wrapping_add(1);
+                    }
                     cx.notify();
                 }),
             )
@@ -1947,9 +2018,7 @@ impl Workspace {
                         )
                     })
                     .on_click(cx.listener(move |ws, _e: &ClickEvent, _w, cx| {
-                        ws.view = kind;
-                        ws.hovered_violation = None;
-                        cx.notify();
+                        ws.set_view(kind, cx);
                     })),
             );
         }
@@ -2284,6 +2353,52 @@ impl Workspace {
                 },
             )));
         pane = pane.child(filter_row);
+
+        // F9: persistent reminders from the I1 webhook. The toast is transient;
+        // this strip survives a restart and clears when the task is opened.
+        if !self.reminder_rows.is_empty() {
+            let mut strip = div()
+                .mx_5()
+                .mb_2()
+                .px_3()
+                .py_2()
+                .rounded_md()
+                .bg(c(ACCENT_DIM))
+                .flex()
+                .flex_col()
+                .gap_1()
+                .child(
+                    div()
+                        .text_size(px(T12))
+                        .font_weight(gpui::FontWeight::MEDIUM)
+                        .text_color(c(ACCENT))
+                        .child(format!(
+                            "{} ({})",
+                            ts.reminders_title,
+                            self.reminder_rows.len()
+                        )),
+                );
+            for reminder in self.reminder_rows.iter().take(3) {
+                let tid = reminder.task_id.clone();
+                let label = if reminder.title.is_empty() {
+                    tid.clone()
+                } else {
+                    reminder.title.clone()
+                };
+                strip = strip.child(
+                    div()
+                        .id(sid(format!("reminder-{tid}")))
+                        .text_size(px(T12))
+                        .text_color(c(FG2))
+                        .hover(|s| s.text_color(c(ACCENT)))
+                        .child(format!("{label} · {}", reminder.received_at))
+                        .on_click(cx.listener(move |ws, _e: &ClickEvent, _w, cx| {
+                            ws.open_task(&tid, cx);
+                        })),
+                );
+            }
+            pane = pane.child(strip);
+        }
 
         // Degraded notice (F10).
         if let Some(err) = &self.queue_error {
