@@ -77,7 +77,7 @@ workbench/
 │   ├── wb-core/           # pure logic: contract-v3 models, I2 vault parser (13 frontmatter
 │   │                      # fields + four sections), F4 guardrail, F6 diff, F7 audit,
 │   │                      # F8 MCP client (I3 tools/call), I1 webhook listener
-│   ├── wb-mock/           # stand-in KG-Palantir research service: serves the vendored
+│   ├── wb-mock/           # stand-in research service: serves the vendored
 │   │                      # real-run fixtures with live state transitions, 409 conflicts,
 │   │                      # idempotent replay, v2 writes into the vault
 │   ├── wb-app/            # the GPUI desktop app (Windows)
@@ -122,7 +122,7 @@ curl -X POST http://127.0.0.1:8020/__test/emit_webhook -d '{"task_id":"RT-PR-EV-
 
 ```bash
 cd workbench
-cargo test --offline -j 1           # 176 tests; serial build avoids Windows paging-file exhaustion
+cargo test --offline -j 1           # 188 tests in the current tree (182 at commit 4c578cd)
 
 cargo run -p wb-app -- --selfcheck         # opens the real window, renders 4s, exits 0
 
@@ -151,10 +151,14 @@ on failed task and unknown object · degraded-service transport errors · queue/
   — the final function list (F1–F12) and interface verdicts
 - [`workbench/README.md`](workbench/README.md) — developer-oriented notes and known limitations
 
+## License
+
+MIT. See [LICENSE](LICENSE). Version 0.1.0 is the reviewed research prototype; see the release notes for what is measured and what is not.
+
 ## Known limitations
 
-- Text inputs accept keystrokes + clipboard paste; IME composition (Chinese typing) is not
-  wired up in this build — review comments can be pasted.
+- Text inputs support full CJK input through Windows IME composition: pre-edit text is shown
+  underlined and committed text replaces it. Clipboard paste also works.
 - The mock service is a stand-in: single-threaded, in-memory state; its queue is generated
   from the loaded fixtures rather than the static `analysis_history` file.
 - gpui 0.2.2 layout quirks on Windows (grow items must be the last flex child; absolute

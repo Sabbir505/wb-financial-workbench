@@ -262,6 +262,9 @@ mod tests {
             guardrail_tokens: tokens.iter().map(|s| s.to_string()).collect(),
             original_inference: orig.map(String::from),
             revised_inference: rev.map(String::from),
+            seq: 0,
+            prev_hash: String::new(),
+            hash: String::new(),
         }
     }
 

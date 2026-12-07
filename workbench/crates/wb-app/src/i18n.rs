@@ -145,6 +145,8 @@ pub struct Strings {
     pub audit_export: &'static str,
     pub audit_hint: &'static str,
     pub audit_empty: &'static str,
+    pub audit_chain_ok: &'static str,
+    pub audit_chain_bad: &'static str,
 
     pub back: &'static str,
     pub brief_suffix: &'static str,
@@ -368,8 +370,10 @@ pub const ZH: Strings = Strings {
     q_p4: "P4 非紧急 × 次要",
 
     audit_export: "导出 JSON",
-    audit_hint: "每次审核本地先落盘（服务中断不丢）；回执来自 I3 审计链。",
+    audit_hint: "每次审核本地先落盘（服务中断不丢）；回执来自 I3 服务。",
     audit_empty: "暂无审核记录 — 到收件箱完成一次审核后回看。",
+    audit_chain_ok: "本地审计链校验：完整（SHA-256，{} 条）",
+    audit_chain_bad: "本地审计链校验：异常（{}）",
 
     back: "返回列表",
     brief_suffix: " 财报研究简报",
@@ -591,8 +595,10 @@ pub const EN: Strings = Strings {
     q_p4: "P4 not urgent × minor",
 
     audit_export: "Export JSON",
-    audit_hint: "Every review is written locally first (survives outages); receipts come from the I3 audit chain.",
+    audit_hint: "Every review is written locally first (survives outages); receipts come from the I3 service.",
     audit_empty: "No reviews yet — approve something in the inbox and come back.",
+    audit_chain_ok: "Local audit chain: verified (SHA-256, {} records)",
+    audit_chain_bad: "Local audit chain: broken ({})",
 
     back: "Back to list",
     brief_suffix: " earnings research brief",
@@ -765,4 +771,29 @@ pub fn guardrail_hint_en(raw: &str) -> String {
     format!(
         "「{raw}」does not trace to any evidence number (tolerance 1% / 0.02pp). Model-computed differences are not evidence — quote the announcement's own numbers instead."
     )
+}
+
+/// Human-readable F7 chain status for the audit view. The caller passes the
+/// result of `AuditLog::verify_chain` so the same text is used in both languages.
+pub fn audit_chain_status(lang: Lang, count: usize, result: &Result<(), String>) -> String {
+    let ts = strings(lang);
+    match result {
+        Ok(()) => ts.audit_chain_ok.replacen("{}", &count.to_string(), 1),
+        Err(err) => ts.audit_chain_bad.replacen("{}", err, 1),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn chain_status_is_localized_and_keeps_the_error() {
+        let en_ok = audit_chain_status(Lang::En, 3, &Ok(()));
+        assert!(en_ok.contains("verified") && en_ok.contains("3"));
+        let zh_ok = audit_chain_status(Lang::Zh, 3, &Ok(()));
+        assert!(zh_ok.contains("完整") && zh_ok.contains("3"));
+        let bad = audit_chain_status(Lang::En, 3, &Err("record 2: hash mismatch".into()));
+        assert!(bad.contains("broken") && bad.contains("record 2: hash mismatch"));
+    }
 }

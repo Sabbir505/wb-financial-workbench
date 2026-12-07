@@ -29,7 +29,6 @@ use wb_core::model::{
 use wb_core::presummary::{self, SectionId};
 use wb_core::provenance::{self, LabelledEvidence};
 use wb_core::research::{ApprovalPolicy, ResearchClient, ResearchError};
-use wb_core::state::quadrant_of;
 use wb_core::structural::{self, StructuralReport};
 use wb_core::transmission::{self, MetadataReport};
 use wb_core::vault::{Brief, Vault};
@@ -2781,8 +2780,16 @@ impl Workspace {
         // Two fixed columns: label gutter + two cells spanning the pane.
         let cell_w = ((pane_w - px(32.0 + 64.0 + 16.0)) / 2.0).max(px(280.0));
         let mut cells: Vec<Vec<TaskSummary>> = vec![Vec::new(), Vec::new(), Vec::new(), Vec::new()];
-        for t in &self.queue {
-            cells[quadrant_of(&t.priority, &t.updated_at, &now)].push(t.clone());
+        // The grid must use the same computed priority as the inbox order.
+        // quadrant_of() reads the wire P-string and the opposite urgency
+        // convention, so it can place a computed P1 task in the P2 cell.
+        for row in crate::triage::triage(
+            &self.queue,
+            &self.vault,
+            wb_core::state::SortMode::Quadrant,
+            &now,
+        ) {
+            cells[row.priority.quadrant()].push(row.task);
         }
         let titles = [ts.q_p1, ts.q_p2, ts.q_p3, ts.q_p4];
         let tones = [c(RED), c(AMBER), c(ACCENT), c(FG3)];
@@ -2985,6 +2992,8 @@ impl Workspace {
     fn render_audit(&mut self, window: &mut Window, cx: &mut Context<Self>) -> gpui::Div {
         let ts = i18n::strings(self.lang);
         let records = self.audit.list();
+        let chain_result = self.audit.verify_chain().map_err(|e| e.to_string());
+        let chain_status = i18n::audit_chain_status(self.lang, records.len(), &chain_result);
 
         let mut pane = div().flex().flex_col().flex_1().min_h_0();
         pane = pane.child(
@@ -3025,6 +3034,12 @@ impl Workspace {
                         .text_size(px(T12))
                         .text_color(c(FG2))
                         .child(ts.audit_hint),
+                )
+                .child(
+                    div()
+                        .text_size(px(T12))
+                        .text_color(if chain_result.is_ok() { c(GREEN) } else { c(RED) })
+                        .child(chain_status),
                 ),
         );
 

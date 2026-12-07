@@ -1,11 +1,11 @@
 {
   "research_api_base": "http://127.0.0.1:8020/api",
   "research_mcp_url": "http://127.0.0.1:8020/mcp",
-  "vault_root": "research-vault",
-  "data_dir": "wb-data",
+  "vault_root": "D:\\projects\\thesis\\workbench\\research-vault",
+  "data_dir": "D:\\artifect\\gallery\\demo-wb-data",
   "webhook_port": 8898,
   "reviewer": "张研",
-  "lang": "en",
+  "lang": "zh",
   "timeout_ms": 8000,
   "chat_port": 8140,
   "models_dir": "wb-data/models"

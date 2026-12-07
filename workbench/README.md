@@ -11,7 +11,7 @@ number in model text must trace back to evidence numbers.
 | Crate | What it is |
 |---|---|
 | `crates/wb-core` | Pure logic library: contract-v3 models, I2 vault parser (13 frontmatter fields + FACT/CALCULATION/INFERENCE/CHECK), F4 numeric guardrail, F6 line diff, F7 local audit trail, F8 MCP client (I3 tools/call + I4/I6 read APIs, structured 404/409/503/400 errors, approval policy), I1 webhook listener (idempotent), F13 review analytics + model-error taxonomy, structural accounting checks (F4 layer 2) |
-| `crates/wb-mock` | Stand-in KG-Palantir research service serving the vendored real-run fixtures (`vendor/api_mock`) with live state transitions: WAITING_REVIEW → SUCCEEDED/CANCELLED, 409 conflicts, idempotent replay, 修改后通过 v2 writes into the vault |
+| `crates/wb-mock` | Stand-in research service serving the vendored real-run fixtures (`vendor/api_mock`) with live state transitions: WAITING_REVIEW → SUCCEEDED/CANCELLED, 409 conflicts, idempotent replay, 修改后通过 v2 writes into the vault |
 | `crates/wb-app` | The GPUI desktop app (Windows): review inbox, brief detail with guardrail red-flagging, review modal with live diff, brief library with full-text search, event quadrant, audit trail with JSON export, review analytics view, structural-check display, AI side chat (local llama.cpp + 2–6B GGUF models), service-status/degraded display |
 | `crates/wb-e2e` | End-to-end suite: the full review loop over real HTTP (mock service + vault + webhook + guardrail + audit) |
 
@@ -100,7 +100,7 @@ here is a real inconsistency, never a model opinion.
 ## Verify (tests + self-check)
 
 ```bash
-cargo test --offline -j 1         # 176 tests; serial build avoids Windows paging-file exhaustion
+cargo test --offline -j 1         # 188 tests in the current tree (182 at commit 4c578cd)
 
 # UI self-check: opens the real window, renders 4s, exits 0
 cargo run -p wb-app -- --selfcheck
@@ -138,8 +138,8 @@ also records its announcement-company owner.
 
 ## Known limitations
 
-- Text inputs accept keystrokes + clipboard paste; IME composition (Chinese
-  typing) is not wired up in this build — review comments can be pasted.
+- Text inputs support full CJK input through Windows IME composition: pre-edit
+  text is shown underlined and committed text replaces it; paste also works.
 - gpui 0.2.2 layout quirks on Windows (grow items must be the last flex child;
   absolute insets are DPI-offset) are worked around in `workspace.rs`/`detail.rs`.
 - The mock service is a stand-in: single-threaded, in-memory state, and its

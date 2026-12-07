@@ -286,6 +286,9 @@ fn full_review_loop_approve() {
     assert_eq!(records[0].status_after, "SUCCEEDED");
     assert_eq!(records[0].review_id, receipt.review_id);
     assert!(!records[0].revised);
+    assert!(fx.audit.verify_chain().is_ok(), "F7 audit hash chain verifies");
+    assert_eq!(records[0].seq, 1);
+    assert_eq!(records[0].hash.len(), 64);
 
     let after = fx.client.get_task(SDIC).unwrap();
     assert_eq!(after.status, "SUCCEEDED");

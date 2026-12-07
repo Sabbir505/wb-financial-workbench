@@ -1,6 +1,9 @@
 # Rust build artifacts (4 GB of them)
 workbench/target/
 
+# Python build scripts
+__pycache__/
+
 # Logs
 *.log
 
